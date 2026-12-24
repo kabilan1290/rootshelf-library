@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Links people saved or shared before the tools moved to /tools/ (#shelf=, #new, #mine, #today) go on to that page. */
+(function(){var h=location.hash.slice(1);if(/^(new|today|mine)$/.test(h)||/(^|&)shelf=/.test(h))location.replace('/tools/'+location.search+'#'+h)})();
+</script>
+<title>Root Shelf: free short manga about hard ideas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free short manga about hard ideas. Read alone, or with others in a cosy 3D library.">
+<link rel="canonical" href="https://rootshelf.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Root Shelf">
+<meta property="og:url" content="https://rootshelf.xyz/">
+<meta property="og:title" content="Root Shelf: free short manga about hard ideas">
+<meta property="og:description" content="Free short manga about hard ideas. Read alone, or with others in a cosy 3D library.">
+<meta property="og:image" content="https://rootshelf.xyz/home/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Root Shelf: a boy in a red hoodie walks through an open, glowing library door">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%2264%22%20height%3D%2264%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2298%22%20height%3D%2298%22%20rx%3D%2222%22%20fill%3D%22%23121110%22%20stroke%3D%22%232C2926%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M%2021.72%2026.97%20L%2051.52%2050%20L%2021.72%2073.03%20L%2015.56%2065.05%20L%2035.04%2050%20L%2015.56%2034.95%20Z%20M%2057.84%2064%20L%2082.48%2064%20L%2082.48%2074.08%20L%2057.84%2074.08%20Z%22%20fill%3D%22%23E0402F%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/bangers-v5-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/space-grotesk-v22-latin.woff2" crossorigin>
+<meta name="theme-color" content="#16122e">
+<style>
+@font-face{font-family:Bangers;src:url(/fonts/bangers-v5-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(/fonts/space-grotesk-v22-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--night:#16122e;--paper:#fff6e4;--dim:#b9b0d0;--gold:#ffc93c;--ink:#1d1230}
+*{box-sizing:border-box;margin:0}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{font:500 18px/1.5 "Space Grotesk",system-ui,sans-serif;color:var(--paper);overflow-x:hidden;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+.for{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px 16px;padding:22px 20px 0;color:var(--dim);font-size:16px;text-align:center}
+.for span{text-wrap:balance}
+.sarvam{display:block;width:152px;border-radius:9px;overflow:hidden;background:#fff}
+.sarvam img{width:100%}
+.hero{text-align:center;padding:44px 20px 0;overflow:hidden}
+h1{font:400 min(78px,21vw)/1 Bangers,Impact,sans-serif;letter-spacing:.01em}
+.tag{font-size:min(19.5px,5vw);font-weight:700;margin-top:12px;line-height:1.35;text-wrap:balance}
+.sub{color:var(--dim);margin-top:4px;line-height:1.4;text-wrap:balance}
+.btn{display:block;width:210px;margin:24px auto 0;padding:15px 10px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:700;font-size:20px;line-height:1.3;text-align:center;text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:#ffdb7a;transform:translateY(-2px)}
+.door{display:block;position:relative;width:680px;left:50%;margin-left:-340px;margin-top:0}
+.door{pointer-events:none}.door::after{content:"";position:absolute;inset:9% 31% 13%;pointer-events:auto}
+.door img{width:100%;max-width:none}
+.pass{display:block;position:relative;width:228px;aspect-ratio:304/580;margin:8px auto 0}
+.pass img{position:absolute}
+.pass .strap{left:37.5%;top:0;width:25%;-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%)}
+.pass .id{left:0;top:25%;width:100%;transform-origin:50% 3.9%;animation:swing .96s cubic-bezier(.37,0,.63,1) -.48s infinite alternate}
+@keyframes swing{from{transform:rotate(8.5deg)}to{transform:rotate(-8.5deg)}}
+.story{list-style:none;padding:0 20px;max-width:560px;margin:56px auto 0}
+.story li{margin-bottom:72px}
+.pic{position:relative;border-radius:10px;overflow:hidden}
+.pic>img:first-child{width:100%}
+.real{position:absolute;right:4.5%;top:12%;width:38%}
+.say{text-wrap:pretty;margin-top:20px;font-size:21px;line-height:1.45;font-weight:700}
+.say p+p,.say small+p{margin-top:12px}
+.say small{display:block;margin-top:12px;font-size:16px;font-weight:500;color:var(--dim);line-height:1.5}
+.say small a{display:inline-block;padding:10px 0;font-weight:700}
+.end{text-align:center;padding:40px 20px 96px;max-width:1040px;margin:0 auto}
+.why{font-size:23px;line-height:1.45;font-weight:700;max-width:760px;margin:0 auto;text-wrap:balance}
+.why b{display:block;margin-top:16px;color:var(--gold)}
+.books{display:flex;justify-content:center;gap:12px;max-width:520px;margin:52px auto 0}
+.books img{width:30%;border-radius:5px}
+.books img:nth-child(n+4){display:none}
+.count{margin-top:20px;color:var(--dim)}
+.end .btn{margin-top:24px}
+@media (min-width:1000px){
+.for{padding-top:28px;font-size:17px}
+.hero{padding-top:52px}h1{font-size:124px}.tag{font-size:26px;margin-top:14px}.sub{font-size:19px}
+.btn{width:236px;padding:17px 10px;font-size:22px}
+.door{width:1100px;margin-left:-550px;margin-top:-8px}
+/* On a wide screen the ID card hangs from the top edge, to the right of the title. */
+body{position:relative}
+.pass{position:absolute;top:0;left:min(87%,50% + 540px);width:clamp(150px,16vw,228px);margin:0;transform:translateX(-50%)}
+.pass .strap{-webkit-mask-image:none;mask-image:none}
+.story{max-width:1080px;margin-top:96px;padding:0 24px}
+.story li{display:grid;grid-template-columns:560px 1fr;gap:64px;align-items:center;margin-bottom:112px}
+.say{margin:0;font-size:25px}.say p+p,.say small+p{margin-top:16px}.say small{margin-top:16px;font-size:16px}
+.end{padding:32px 24px 140px}.why{font-size:32px;line-height:1.4}.why b{margin-top:20px}
+.books{max-width:none;gap:22px;margin-top:72px}.books img{width:168px;border-radius:6px}.books img:nth-child(n+4){display:block}
+.count{margin-top:28px;font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style>
+</head>
+<body>
+<p class="for"><span>Built for the Sarvam Year-End Hackathon</span><a class="sarvam" href="https://sarvam-year-end-hackathon.vercel.app/"><img src="/home/sarvam-logo.png" width="897" height="261" alt="Sarvam, open the Year-End Hackathon site"></a></p>
+<main>
+<header class="hero">
+<h1>Root Shelf</h1>
+<p class="tag">Free short manga about hard ideas.</p>
+<p class="sub">Read alone, or with others in a cosy 3D library.</p>
+<a class="btn" href="/library/">Enter library</a>
+<a class="door" href="/library/" tabindex="-1" aria-hidden="true"><img src="/home/door.webp" width="1200" height="744" alt=""></a>
+</header>
+<a class="pass" href="https://sarvam-year-end-hackathon.vercel.app/"><img class="id" src="/home/id-card.webp" width="304" height="435" alt="Sarvam Year-End Hackathon ID card, 25 to 30 December. Read More Books. I have registered for this event! Vedansec."><img class="strap" src="/home/id-strap.webp" width="76" height="176" alt=""></a>
+<ol class="story">
+<li><div class="pic"><img src="/home/1.webp" width="600" height="372" alt="A CTF team at night in a room full of old computers. One chair is empty, and a cat sleeps on top of its dark computer."></div><div class="say"><p>Back in 2022, I used to play CTFs regularly. My team was missing one thing: a crypto player.</p><p>Nobody wanted to learn it. In the harder CTFs, crypto is a lot of math.</p></div></li>
+<li><div class="pic"><img src="/home/4.webp" width="600" height="372" loading="lazy" alt="The player sleeps on a pile of research papers."></div><div class="say"><p>So I tried. I watched videos. I read research papers.</p><p>I got bored.</p></div></li>
+<li><div class="pic"><img src="/home/5.webp" width="1038" height="870" loading="lazy" alt="The player cheers, arms wide."><img class="real" src="/home/manga-guide-cover.webp" width="700" height="925" loading="lazy" alt="Cover of The Manga Guide to Cryptography"></div><div class="say"><p>Then I found The Manga Guide to Cryptography. That’s the book that helped me.</p><small>By Masaaki Mitani, Shinichi Sato, Idero Hinoki and Verte Corp. Ohmsha, No Starch Press. Thank you to its makers. They don’t run this site.<br><a href="https://www.nostarch.com/mangacrypto">See the book</a></small></div></li>
+</ol>
+<section class="end">
+<p class="why">Because of AI, we stopped reading a lot of things. I want people to like reading again. That’s why I made Root Shelf. <b>Let’s read the fundamentals again, as manga.</b></p>
+<a class="books" href="/library/" tabindex="-1" aria-hidden="true"><img src="/home/book-24.webp" width="360" height="506" loading="lazy" alt="She Fell Past the Line: black holes"><img src="/home/book-18.webp" width="360" height="506" loading="lazy" alt="The Vault of Scrambled Names: passwords and hashing"><img src="/home/book-0.webp" width="360" height="506" loading="lazy" alt="The Whisper in the Page: prompt injection"><img src="/home/book-30.webp" width="360" height="506" loading="lazy" alt="The Snowball Loan: compound interest"><img src="/home/book-62.webp" width="360" height="506" loading="lazy" alt="The Dragon in the Harness: agent harness"></a>
+<p class="count">74 to pick from</p>
+<a class="btn" href="/library/">Enter library</a>
+</section>
+</main>
+</body>
+</html>

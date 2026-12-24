@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Root Shelf library</title>
+<meta name="claude:search" content="Root Shelf is a small 3D anime library you walk around in. Every book is a short manga that explains one hard idea: language models, AI models, startups, hacking, science and everyday life. Play the hoodie guy, help Bolt the robot, stroke the cat, touch things, and read the book of the day. Cel-shaded walking game, manga reader, explainer comics, tiny browser world.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,700;1,700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="manga.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="together.css">
+<meta name="rootshelf-room" content="wss://room.rootshelf.xyz/room">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The library. Walk with the arrow keys, Space to jump, press E to use what is near you."></canvas>
+
+<div id="light" aria-hidden="true" hidden></div>
+<p id="place" role="status" hidden></p>
+
+<section id="title">
+  <div class="words">
+    <h1>Root Shelf</h1>
+    <p>A library where every book is a short manga about one hard thing, told in easy words.</p>
+    <div class="in"><button class="btn big" id="enter" disabled>Opening the door…</button>
+    <button class="paper" id="carry" hidden><span><b>Carry on reading</b><em id="carry-t"></em><small id="carry-p"></small></span></button></div>
+  </div>
+</section>
+
+<nav id="hud" hidden>
+  <button id="logo" tabindex="-1" aria-hidden="true">Root Shelf</button>
+  <button class="btn round" id="b-list" aria-label="All books"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/></svg><span>Books</span></button>
+  <button class="btn round" id="b-day" data-t="auto" aria-label="Time of day: changes by itself. Choose one" hidden><svg viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></g><g class="low"><path d="M6.5 16a5.5 5.5 0 0 1 11 0M2.5 16h19M6 20h12M12 4v3M4.6 8.6l1.8 1.6M19.4 8.6l-1.8 1.6"/></g><path class="moon" d="M19.6 14.2A8.2 8.2 0 0 1 9.8 4.4a8.2 8.2 0 1 0 9.8 9.8z"/></svg><span>Light</span></button>
+  <button class="btn round" id="b-sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/><path class="off" d="M3 3l18 18"/></svg><span>Sound</span></button>
+</nav>
+
+<button id="prompt" class="btn" hidden></button>
+<button id="jump" class="btn" aria-label="Jump" hidden><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20c4-2.4 10-2.4 14 0"/></svg></button>
+<div id="stick" hidden><i></i></div>
+<div id="errand" class="paper" hidden></div>
+<pre id="meter" aria-hidden="true" hidden></pre>
+<div id="toast" class="paper" role="status" hidden></div>
+
+<section id="talk" hidden><button class="line bot" id="talk-next"><i class="shape" aria-hidden="true"></i><b id="who"></b><span id="says"></span><i class="fold" aria-hidden="true"></i></button><button class="btn" id="talk-do" hidden><kbd>R</kbd><span></span></button></section>
+<section id="seat" hidden><div id="seat-menu" class="paper" role="group" aria-label="What to read" hidden></div><button class="btn" id="seat-read"><kbd>E</kbd><span>Read</span></button><button class="btn ghost" id="seat-up">Stand up</button></section>
+<p id="mumble" aria-hidden="true" hidden></p>
+
+<section id="shelf" hidden>
+  <div class="paper card"><div><em id="s-topic"></em><b id="s-title"></b><span id="s-meta"></span><small id="s-far" hidden></small></div><button class="btn" id="s-open">Read it</button></div>
+  <div class="row"><button class="btn ghost" id="s-prev" aria-label="Previous book"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn ghost" id="s-close">Step back</button><button class="btn ghost" id="s-next" aria-label="Next book"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+
+<section id="reader" role="dialog" aria-modal="true" aria-label="Open book" hidden></section>
+
+<section id="panel" role="dialog" aria-modal="true" hidden>
+  <div class="paper sheet">
+    <header><h2 id="p-title">Every book here</h2><button class="btn ghost" id="p-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div id="p-find"><input id="q" type="search" placeholder="Search by title or idea" autocomplete="off" aria-label="Search the books"><div class="tabs" id="tabs" role="group" aria-label="Shelves"></div></div>
+    <div id="p-body"></div>
+    <p id="p-help"><span class="k">WASD or arrows to walk, Shift to run, Space to jump, E to use. T changes the light. F shows the frame rate.</span><span class="c">Drag to walk, push further to run, tap to use, the round button jumps. Tap the name five times for the frame rate.</span><span class="mine">What you read is saved in this browser, and nowhere else. <button id="fresh">Start fresh</button></span></p>
+  </div>
+</section>
+
+<script type="module" src="main.js"></script>
+<script type="module" src="together.js"></script>
+</body>
+</html>

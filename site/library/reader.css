@@ -1,0 +1,72 @@
+/* the open book: chapters, contents, bookmark, close-up. The base look of a book is in style.css */
+#reader .strip{width:100%;display:flex;gap:6px;padding:calc(6px + var(--st)) 12px 2px;z-index:2;flex:none;max-width:1240px}
+#reader .strip button{position:relative;height:34px;border:0;border-radius:7px;background:#2c1c44;color:#e9dcf4;font:700 14px/34px var(--ui);cursor:pointer;padding:0 10px;text-align:left;touch-action:manipulation}
+#reader .strip button:hover:not(:disabled){background:#432c63}
+#reader .strip .ct{display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);flex:none}#reader .strip .ct:hover{background:#fff!important}#reader .strip .ct svg{width:18px;height:18px}
+#reader .strip .cs{flex:1 1 0;display:flex;gap:8px;overflow:hidden;white-space:nowrap}#reader .strip .cs b{font:400 21px/34px Bangers,Impact,sans-serif;color:#ffd95a}#reader .strip .cs span{overflow:hidden;text-overflow:ellipsis}
+#reader .strip .cs:disabled{opacity:.5;cursor:default}#reader .strip [aria-current]{background:#54377c;color:#fff}
+#reader .strip u{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.14)}#reader .strip u i{display:block;height:100%;background:#ffc93c;transform:scaleX(0);transform-origin:0 0;transition:transform .5s}
+#reader.chs .desk{padding-top:0}
+#reader.single .strip{gap:5px;padding-inline:8px}#reader.single .strip button{height:42px;line-height:42px;padding:0 10px}#reader.single .strip .cs{justify-content:center}#reader.single .strip .cs b{line-height:40px}#reader.single .strip .cs span,#reader.single .strip .ct span{display:none}#reader.single .strip .cs[aria-current] span{display:block}
+@media(max-width:480px){#reader.single .strip .cs[aria-current]{flex-basis:26%}#reader.single .strip .cs[aria-current] span{font-size:13px}}
+/* how far through the book: only for books without chapters, the strip says it for the others */
+#reader .line-p{width:min(420px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;flex:none;z-index:2}#reader .line-p i{display:block;height:100%;background:#ffc93c;transform:scaleX(0);transform-origin:0 0;transition:transform .5s}
+#reader.chs .line-p{display:none}
+#reader .note{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;background:var(--ink);color:var(--paper);border-radius:10px;font-weight:700;white-space:nowrap}#reader .note .btn{min-height:40px;padding:4px 14px}
+@media(max-width:480px){#reader .note{font-size:14px;gap:8px;padding-left:12px}#reader .note .btn{padding-inline:10px;font-size:14px}}
+/* one row of buttons on a phone */
+#reader .shut-b svg{display:none}@media(max-width:620px){#reader .shut-b span{display:none}#reader .shut-b svg{display:block}#reader .bar{flex-wrap:nowrap;gap:6px}#reader .bar .btn{padding-inline:9px;white-space:nowrap}#reader .bar .take{flex-shrink:1;overflow:hidden;text-overflow:ellipsis;display:block}}
+#reader.busy .count{opacity:.55}
+
+/* turning: only transform and opacity ever move */
+#reader .leaf.far{display:none}#reader .leaf{backface-visibility:visible}
+#reader:not(.close):not(.mag) .leaf:not(.far){will-change:transform}
+#reader .side::after{content:"";position:absolute;inset:0;background:#1d1230;opacity:0;pointer-events:none;transition:opacity .3s}#reader .leaf.mid .side::after{opacity:.2}
+#reader .book.still .side::after{transition:none}
+#reader .book.drag{transition:none}
+#reader .book.blink{animation:blink .28s ease-out}@keyframes blink{from{opacity:0}to{opacity:1}}
+#reader.close .desk{z-index:1}#reader.reading .desk{touch-action:none}#reader.reading .book::before{background:#fffcf3;border:0}
+#reader .page.work{background:#fffcf3}#reader .page.work .num{color:#6a5d52}
+
+/* contents */
+#reader .toc,#reader .intro{background:#fff6e4}
+#reader .toc .in{padding:9% 8%;justify-content:flex-start;gap:calc(var(--pw)*.03)}#reader .toc h2{font-size:calc(var(--pw)*.15)}
+#reader .toc ol{list-style:none;margin:0;padding:0;border-bottom:3px solid var(--ink)}#reader .toc li{border-top:3px solid var(--ink);padding:calc(var(--pw)*.016) 0}
+#reader .toc button.tc,#reader .toc button.tw,#reader .toc div.tc{display:flex;width:100%;align-items:baseline;gap:10px;border:0;background:none;text-align:left;padding:calc(var(--pw)*.008) 4px;border-radius:6px;color:inherit;font:700 calc(var(--pw)*.038)/1.25 var(--ui)}
+#reader .toc button.tc,#reader .toc button.tw{cursor:pointer}#reader .toc button.tc:hover,#reader .toc button.tw:hover{background:#ffdf8f}
+#reader .toc .tc b{font:400 calc(var(--pw)*.088)/1 Bangers,Impact,sans-serif;color:var(--cov);width:1.05ch;flex:none}#reader .toc .tc span{font:400 calc(var(--pw)*.076)/1.05 Bangers,Impact,sans-serif;flex:1}
+#reader .toc .tw{padding-left:calc(var(--pw)*.088)!important}#reader .toc .tw span{flex:1}
+#reader .toc em{font:500 calc(var(--pw)*.034)/1.25 var(--ui);color:#5e4f5c;flex:none}#reader .toc .now em{color:var(--ink)}#reader .toc .now{background:#ffc93c}#reader .toc .now button:hover{background:#ffe08a!important}
+#reader .toc .un .tc{opacity:.62}
+#reader .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:.6em!important}
+#reader .book:not(.one) .toc .acts{display:none}
+#reader.single .toc .tc,#reader.single .toc .tw{min-height:40px;align-items:center}#reader.single .toc em{font-size:max(12.5px,calc(var(--pw)*.03))}#reader.single .toc button.tw{font-size:max(14px,calc(var(--pw)*.034))}#reader.single .toc .in{padding:6% 6%}
+#reader .intro .big{font:400 calc(var(--pw)*.165)/.98 Bangers,Impact,sans-serif;color:var(--cov);text-wrap:balance}#reader .intro .how{border-top:3px solid var(--ink);padding-top:.8em}
+/* the page left empty so that a chapter can begin on a fresh spread */
+#reader .gap{background:var(--cov);color:#fff6e4}#reader .gap .in{justify-content:center}#reader .gap .k{font-weight:700}#reader .gap .nx{color:inherit;font-size:calc(var(--pw)*.12)}#reader .gap.work{background:#fff3d6;color:var(--ink)}
+#reader .wait{align-items:flex-start}#reader .end.more .fin{font-size:calc(var(--pw)*.15)}
+
+/* what has been read: a tick in the list of chapters and on the strip */
+#reader .toc .tick{width:calc(var(--pw)*.05);height:calc(var(--pw)*.05);stroke-width:4;color:#1d7a4c;flex:none;align-self:center}#reader .toc .was .tc em{color:#1d6a43;font-weight:700}
+#reader .strip .cs.was b{color:#7fe0a8}
+
+/* fingers: the page does the moving, the browser neither scrolls nor selects. Lists longer than the page still scroll */
+#reader .desk{touch-action:none}#reader .page .in{touch-action:pan-y;overscroll-behavior:contain}
+#reader.single .desk{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+#reader .book{transition:transform var(--t4) var(--move),scale .22s var(--in),translate .22s var(--in)}#reader .book.drag{transition:none}
+#reader .leaf.held{transition:none;opacity:1}
+#reader .one .leaf.soft{transition:transform .26s cubic-bezier(.3,.6,.4,1),opacity .1s .16s}#reader .one .leaf.soft:not(.turned){transition:transform .26s cubic-bezier(.3,.6,.4,1)}#reader .book:not(.one) .leaf.soft{transition:transform .3s cubic-bezier(.3,.6,.4,1)}
+
+/* a phone held upright: the page as wide as the screen. The chapters shrink to a thin line; the list button opens them */
+#reader.phone .strip{padding:calc(4px + var(--st)) 8px 4px;gap:3px;pointer-events:none}#reader.phone .strip .ct,#reader.phone .strip .cs b,#reader.phone .strip .cs span,#reader.phone .strip .cs[aria-current] span{display:none}
+#reader.phone .strip .cs{height:6px;padding:0;flex-basis:0;border-radius:3px}#reader.phone .strip u{height:6px;border-radius:3px;overflow:hidden}
+#reader.phone .bar{padding:5px 8px calc(6px + var(--sb))}#reader.phone .book::before,#reader.lying .book::before{inset:-3px;border:0;border-radius:3px}
+#reader.phone .bar:has(.take:not([hidden])){flex-wrap:wrap}
+#reader.phone .note{top:calc(20px + var(--st))}
+@media(max-width:340px){#reader.phone .bar [data-a=prev]{display:none}}
+/* held sideways: the buttons stand on the right, so that the page gets the whole height */
+#reader.lying{flex-direction:row}#reader.lying .strip,#reader.lying .line-p{display:none}#reader.lying .desk{height:100%;padding:0 0 0 var(--sl)}
+#reader.lying .bar{flex:none;flex-flow:column nowrap;height:100%;width:calc(86px + var(--sr));gap:5px;padding:4px calc(6px + var(--sr)) calc(4px + var(--sb)) 6px}#reader.lying .bar .btn{width:74px;min-height:0;height:40px;padding:0 4px;font-size:14px;white-space:nowrap}#reader.lying .count{min-width:0;width:74px;padding:4px 0;font-size:13px}
+#reader.lying .shut-b span{display:none}#reader.lying .shut-b svg{display:block}#reader.lying .note{top:8px;left:calc(50% - 43px)}
+#reader.lying .page:is(.toc,.intro,.end){--pw:380px;width:min(560px,calc(var(--room) - 16px));left:calc((var(--bw) - min(560px,calc(var(--room) - 16px)))/2)}#reader.lying .toc .in{padding:16px 22px}
+@media(max-height:290px){#reader.lying .bar [data-a=prev]{display:none}}

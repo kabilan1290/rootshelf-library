@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var h=location.hash.slice(1);window.HS_HASH=h;if(/(^|&)shelf=/.test(h))history.replaceState(null,'',location.pathname+location.search);if(/^(new|today|mine)$/.test(h)||/(^|&)shelf=[a-z0-9]/i.test(h))document.documentElement.className='deep'}catch(e){}})()</script>
+<meta charset="utf-8">
+<script>
+/* The scroll library behind the entrance's sideways sentence. It is fetched beside the page, never ahead of it,
+   and only where the sentence shows: a phone's entrance is drawn without it, so a phone does not fetch it at all. */
+(function(){var w=window;w.HSLibs=function(){if(w.HSLibsOn)return;w.HSLibsOn=1;w.HSLibsDone=0;['gsap','ScrollTrigger'].forEach(function(n){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/'+n+'.min.js';s.async=false;s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';s.onload=s.onerror=function(){w.HSLibsDone++;if(w.HSLibsCb)w.HSLibsCb()};document.head.appendChild(s)})};try{if(w.innerWidth>767&&!(w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches))w.HSLibs()}catch(e){}})();
+</script>
+<title>Root Shelf tools</title>
+<meta name="description" content="Every open-source security tool becomes a book. Browse AI security and traditional tools shelf by shelf, see what is new this week and pin a shelf of your own to share.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Root Shelf">
+<meta property="og:url" content="https://rootshelf.xyz/tools/">
+<meta property="og:title" content="Root Shelf, a library of open-source security tools">
+<meta property="og:description" content="Every open-source security tool becomes a book. Browse AI security and traditional tools shelf by shelf, see what is new this week and pin a shelf of your own to share.">
+<meta property="og:image" content="https://rootshelf.xyz/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Root Shelf: the red prompt mark and the name beside a wooden shelf of security tools drawn as books">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Root Shelf, a library of open-source security tools">
+<meta name="twitter:description" content="Every open-source security tool becomes a book. Browse AI security and traditional tools shelf by shelf, see what is new this week and pin a shelf of your own to share.">
+<meta name="twitter:image" content="https://rootshelf.xyz/og.jpg">
+<meta name="twitter:image:alt" content="Root Shelf: the red prompt mark and the name beside a wooden shelf of security tools drawn as books">
+<link rel="icon" type="image/svg+xml" href="<!--MARKICON-->">
+<meta name="claude:search" content="Root Shelf is a library of open-source security tools drawn as books. It opens on a sideways-scrolling sentence that ends at an Enter library button. On a phone it opens on the whole title instead, and scrolling down pushes in on it and opens the shelves. Inside are three sections, in this order: AI tools (LLM red teaming, AI pentest agents, guardrails, agent and MCP security, adversarial ML, model supply chain, AI for defense, benchmarks), New &amp; picks (New this week, a shelf of the tools added in the last seven days that empties itself as each book's week ends, and My shelf, where a visitor pins tools and shares the shelf by link) and Traditional tools (recon, web, exploitation, passwords, network, reverse engineering, defense). Once a day, on entering, a small card shows the tool of the day, always an AI tool, with what it does and why it matters; it can be skipped at once and reopened from the footer. Each book shows what the tool does, its licence and its repository, most with the project's own logo or its maker's mark. Visitors can suggest a tool, which joins its shelf once the owner approves it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF; --sheet:#F6F4F0; --ink:#151413; --muted:#6E6962; --accent:#D2311F; --red:#E0402F; --blue:#5468FF; --green:#0F8554;
+  --ln:21,20,19; --acc-rgb:210,49,31; --red-rgb:224,64,47; --blue-rgb:84,104,255;
+  --rule:rgba(21,20,19,.85); --ease:cubic-bezier(.2,.8,.2,1);
+  --H:220px; --ws:42px; --d:123px; --Y0:420px; --capTop:560px;
+  --top:84px; --tabs:46px; --foot:52px;
+  --sans:"Space Grotesk","Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (max-width:767px){ :root{ --top:64px; --tabs:42px; --foot:46px; } }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.has-cursor, .has-cursor *{cursor:none !important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
+.lbl{font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.01em;line-height:1.15}
+.mono{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:0;line-height:1.15}
+.box{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--rule);white-space:nowrap;text-decoration:none;color:var(--ink);transition:background-color .25s var(--ease),color .25s var(--ease)}
+.box:hover{background:var(--ink);color:var(--paper)}
+.box.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.box.solid:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.box:disabled{opacity:1;color:var(--muted);border-color:var(--muted);background:none}
+.red{color:var(--accent)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none !important}
+/* a link straight to a shelf never paints the entrance while the page loads */
+html.deep .gate{display:none}
+
+/* top bar */
+.top{position:fixed;left:0;right:0;top:0;height:var(--top);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 32px;background:var(--paper);z-index:30}
+.top .tl{justify-self:start}
+.top .tr{justify-self:end;display:flex;align-items:center;gap:10px}
+.tc{justify-self:center;position:relative;width:min(440px,34vw)}
+.srch{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:1px solid rgba(var(--ln),.32);background:rgba(var(--ln),.04);transition:border-color .2s var(--ease)}
+.srch:focus-within{border-color:var(--accent)}
+.srch svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round}
+.srch input{flex:1;min-width:0;height:100%;border:0;padding:0;font-size:15px;background:none;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
+.srch kbd{font-family:var(--mono);font-size:13px;line-height:1;color:var(--muted);border:1px solid rgba(var(--ln),.28);padding:3px 7px}
+.s-list{position:absolute;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px 0;list-style:none;background:var(--sheet);border:1px solid rgba(var(--ln),.2);max-height:min(62vh,500px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 30px 60px -20px rgba(0,0,0,.85);z-index:32}
+.s-opt{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;row-gap:3px;padding:10px 14px;align-items:baseline}
+.s-opt[aria-selected="true"]{background:rgba(var(--ln),.09)}
+.s-opt .dot{width:8px;height:8px;border-radius:50%;grid-column:1;grid-row:1 / 4;align-self:start;margin-top:7px}
+.s-opt > :not(.dot){grid-column:2}
+.s-opt b{font-weight:600;font-size:16px;letter-spacing:-.01em}
+.s-opt .sm{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-opt .ds{color:var(--ink);opacity:.75;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-none{padding:12px 14px;color:var(--muted);font-size:14px}
+.m-flex{display:none !important}
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px 0;text-align:left}
+.logo-name{display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1}
+.logo-mark{display:block;flex:none;width:30px;height:30px;margin:-3px 0 -3px -2px}
+.logo-mark svg,.g-hero svg{display:block;width:100%;height:100%;overflow:visible}
+.logo:hover .logo-mark{animation:fmHop .5s cubic-bezier(.3,.7,.4,1)}
+@keyframes fmHop{0%,100%{transform:none}40%{transform:translateY(-4px) rotate(-6deg)}}
+.logo-sec{color:var(--accent)}
+.secsw{display:flex;border:1px solid var(--rule)}
+.secsw button{height:32px;padding:0 12px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);transition:background-color .25s var(--ease),color .25s var(--ease)}
+.secsw button:hover{color:var(--ink)}
+.secsw button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.secsw .dot,.g-sec .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.r{background:var(--red)} .dot.b{background:var(--blue)} .dot.g{background:var(--green)}
+.secsw .n{opacity:.75}
+.secsw .m-only{display:none}
+@media (max-width:1519px){ .secsw .d-only{display:none} .secsw .m-only{display:inline} }
+@media (max-width:1280px){ .secsw .n{display:none} }
+
+/* shelf tabs */
+.tabs{position:fixed;left:0;right:0;top:var(--top);height:var(--tabs);background:var(--paper);z-index:30;border-bottom:1px solid rgba(var(--ln),.12);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs-inner{position:relative;display:flex;justify-content:center;gap:2px;min-width:max-content;height:100%;margin:0 auto;padding:0 24px}
+.tab{position:relative;height:100%;padding:0 13px;color:var(--muted);display:flex;align-items:center;gap:7px;transition:color .25s var(--ease)}
+.tab:hover{color:var(--ink)}
+.tab .tab-n{color:var(--muted);opacity:.8}
+.tab[aria-current="true"]{color:var(--ink)}
+.tab-ind{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--accent);pointer-events:none}
+
+/* stage */
+.stage{position:fixed;inset:0;perspective:2200px;overflow:hidden;z-index:1;touch-action:none;outline:none}
+.world{position:absolute;left:50%;top:var(--Y0);width:0;height:0;transform-style:preserve-3d}
+.row{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.book{position:absolute;left:calc(var(--ws) / -2);top:calc(var(--H) / -2);width:var(--ws);height:var(--H);transform-style:preserve-3d}
+.face{position:absolute;top:0;height:100%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face img{display:block;width:100%;height:100%;pointer-events:none}
+.face .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;will-change:opacity}
+.face.spine{left:0;width:var(--ws);transform:translateZ(calc(var(--d) / 2))}
+.face.cover{left:calc((var(--ws) - var(--d)) / 2);width:var(--d);transform:rotateY(90deg) translateZ(calc(var(--ws) / 2));box-shadow:0 34px 60px -26px rgba(0,0,0,.34)}
+/* The wooden boards are not part of the 3D scene the books sort in. Each one is a layer of its own, under the same perspective: three below the books and the top board's front edge above them, so a browser never cuts a board where a book's plane crosses it. */
+.blayer{position:absolute;inset:0;perspective:2200px;perspective-origin:50% var(--Y0);pointer-events:none}
+.plank-top{position:absolute;left:50%;top:var(--Y0);transform-origin:0 0;background-color:#DDB37F;background-image:linear-gradient(to bottom,rgba(70,40,15,.3),rgba(70,40,15,0) 65%),var(--wood-top,none);background-size:100% 100%,512px 100%;pointer-events:none}
+.plank-front{position:absolute;left:50%;top:var(--Y0);transform-origin:0 0;background-color:#C4915A;background-image:linear-gradient(to bottom,rgba(255,236,200,.4),rgba(255,236,200,0) 22%,rgba(60,32,10,0) 70%,rgba(60,32,10,.28)),var(--wood-front,none);background-size:100% 100%,512px 100%;border-top:1px solid rgba(255,232,196,.7);box-shadow:0 26px 40px -20px rgba(70,40,12,.38);pointer-events:none}
+.board-front{position:absolute;left:50%;top:var(--Y0);transform-origin:0 0;background-color:#C4915A;background-image:linear-gradient(to bottom,rgba(255,236,200,.45),rgba(255,236,200,0) 28%,rgba(60,32,10,0) 64%,rgba(60,32,10,.3)),var(--wood-front,none);background-size:100% 100%,512px 100%;box-shadow:0 14px 22px -12px rgba(70,40,12,.4);pointer-events:none}
+.board-under{position:absolute;left:50%;top:var(--Y0);transform-origin:0 0;background-color:#9C6E40;background-image:linear-gradient(to bottom,rgba(40,20,5,.15),rgba(40,20,5,.4)),var(--wood-under,none);background-size:100% 100%,512px 100%;pointer-events:none}
+.toy{position:absolute;left:0;top:0}
+.toy-in{width:100%;height:100%;transform-origin:50% 100%}
+.toy svg{display:block;width:100%;height:100%;overflow:visible}
+.toy svg g[class]{transform-box:fill-box;animation-delay:var(--dl,0s)}
+.toy svg g.tk-vb{transform-box:view-box}
+.toy-in.hop{animation:tkHop .78s cubic-bezier(.3,.7,.4,1)}
+.row.rest .toy svg g[class],.stage.still .toy svg g[class]{animation-play-state:paused}
+@keyframes tkHop{0%{transform:translateY(0) rotate(0) scale(1,1)}14%{transform:translateY(0) rotate(0) scale(1.1,.86)}40%{transform:translateY(-21%) rotate(-6deg) scale(.94,1.08)}58%{transform:translateY(-22%) rotate(5deg) scale(.97,1.04)}78%{transform:translateY(0) rotate(0) scale(1.08,.9)}90%{transform:translateY(0) rotate(0) scale(.97,1.03)}100%{transform:translateY(0) rotate(0) scale(1,1)}}
+/* shared bits: eyes blink, lights glow. tkSway, tkBob and tkSize swing between two values set on the part
+   itself, so a part can rock and bob at once without stopping at each step */
+.tk-blink{animation:tkBlink 5.2s infinite}
+@keyframes tkBlink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.tk-led1{animation:tkGlow 2.4s infinite alternate ease-in-out}
+.tk-led2{animation:tkGlow 3.1s infinite alternate ease-in-out}
+.tk-led3{animation:tkGlow 1.7s infinite alternate ease-in-out}
+.tk-beacon{animation:tkGlow 1.3s infinite alternate ease-in-out}
+@keyframes tkGlow{from{opacity:1}to{opacity:.35}}
+@keyframes tkSway{from{rotate:var(--a)}to{rotate:var(--b)}}
+@keyframes tkBob{from{translate:0 0}to{translate:0 var(--y)}}
+@keyframes tkSize{from{scale:1}to{scale:var(--s)}}
+/* robot: breathes, tilts its head, looks about, swings one arm and waves the other */
+.tk-r-body{--y:-2.4px;animation:tkBob 1.7s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-r-sh{--s:.9;animation:tkSize 1.7s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-r-head{--a:-4deg;--b:4deg;animation:tkSway 3.4s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-r-look{animation:tkRLook 7s infinite ease-in-out}
+@keyframes tkRLook{0%,18%,76%,100%{transform:translateX(0)}24%,42%{transform:translateX(-2.6px)}50%,68%{transform:translateX(2.6px)}}
+.tk-r-arm{--a:-4deg;--b:7deg;animation:tkSway 1.7s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-r-ant{--a:-8deg;--b:8deg;animation:tkSway 1.15s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-wave{animation:tkWave 6.8s infinite ease-in-out}
+@keyframes tkWave{0%,56%,100%{transform:rotate(0)}64%{transform:rotate(-146deg)}69%,79%{transform:rotate(-122deg)}74%,84%{transform:rotate(-150deg)}95%{transform:rotate(0)}}
+/* duck: rocks as if on water, nods, flaps a wing */
+.tk-d-body{--a:-3deg;--b:3deg;--y:-1.6px;animation:tkSway 1.9s infinite alternate cubic-bezier(.37,0,.63,1),tkBob .95s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-d-sh{--s:.93;animation:tkSize .95s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-d-head{animation:tkDHead 5.7s infinite ease-in-out}
+@keyframes tkDHead{0%,62%,96%,100%{transform:rotate(0)}69%{transform:rotate(-11deg)}76%{transform:rotate(7deg)}83%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}
+.tk-d-wing{animation:tkDWing 5.7s infinite ease-in-out}
+@keyframes tkDWing{0%,64%,90%,100%{transform:rotate(0)}70%,80%{transform:rotate(20deg)}75%,85%{transform:rotate(4deg)}}
+/* padlock: pops open, tips its shackle, snaps shut and shakes */
+.tk-unlock{animation:tkUnlock 6s infinite ease-in-out}
+@keyframes tkUnlock{0%,52%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.3,1.6,.5,1)}60%{transform:translateY(-11px) rotate(0)}68%,80%{transform:translateY(-11px) rotate(13deg)}74%{transform:translateY(-11px) rotate(9deg)}87%{transform:translateY(-11px) rotate(0);animation-timing-function:cubic-bezier(.6,0,.9,.5)}91%,100%{transform:translateY(0) rotate(0)}}
+.tk-l-all{animation:tkLAll 6s infinite ease-in-out}
+@keyframes tkLAll{0%,52%,63%,91%,100%{transform:translateY(0) rotate(0)}57%{transform:translateY(-2.5px) rotate(0)}93%{transform:translateY(0) rotate(-4deg)}95.5%{transform:translateY(0) rotate(3deg)}98%{transform:translateY(0) rotate(-1.5deg)}}
+/* cactus: sways, its arms wave in turn, its flower wiggles */
+.tk-c-sway{--a:-3deg;--b:3deg;animation:tkSway 2.3s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-c-arml{--a:5deg;--b:-7deg;animation:tkSway 1.5s infinite alternate cubic-bezier(.37,0,.63,1)}
+.tk-c-armr{--a:-5deg;--b:7deg;animation:tkSway 1.5s infinite alternate cubic-bezier(.37,0,.63,1)}
+.toy svg g.tk-c-armr{animation-delay:calc(var(--dl,0s) - .7s)}
+.tk-c-flower{--a:-14deg;--b:14deg;animation:tkSway 1.15s infinite alternate cubic-bezier(.37,0,.63,1)}
+/* terminal: types a line, a scan line sweeps the screen, keys light up */
+.tk-type{animation:tkType 3.2s infinite steps(6)}
+@keyframes tkType{0%{transform:scaleX(0)}80%,100%{transform:scaleX(1)}}
+.tk-cursor{animation:tkCur 1.1s infinite steps(1)}
+@keyframes tkCur{0%{opacity:1}50%{opacity:.15}}
+.tk-t-scan{animation:tkTScan 3.6s infinite linear}
+@keyframes tkTScan{from{transform:translateY(0)}to{transform:translateY(49px)}}
+.tk-key1,.tk-key2,.tk-key3,.tk-key4{opacity:0}
+.tk-key1{animation:tkKey .9s infinite}
+.tk-key2{animation:tkKey 1.3s infinite}
+.tk-key3{animation:tkKey .7s infinite}
+.tk-key4{animation:tkKey 1.1s infinite}
+@keyframes tkKey{0%,30%,100%{opacity:0}10%,20%{opacity:.85}}
+/* lava lamp: blobs rise, stretch and sink, a small one floats up through them */
+.tk-lava1{animation:tkLava1 7.5s infinite cubic-bezier(.37,0,.63,1)}
+@keyframes tkLava1{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-16px) scale(.82,1.22)}55%{transform:translateY(-34px) scale(1.12,.9)}80%{transform:translateY(-14px) scale(.9,1.12)}}
+.tk-lava2{animation:tkLava2 9s infinite cubic-bezier(.37,0,.63,1)}
+@keyframes tkLava2{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(16px) scale(1.18,.86)}65%{transform:translateY(26px) scale(.9,1.15)}}
+.tk-lava3{animation:tkLava3 6.4s infinite ease-in-out}
+@keyframes tkLava3{0%{transform:translateY(0) scale(.6,.6);opacity:0}12%,88%{opacity:1}50%{transform:translateY(-28px) scale(1.1,1.3)}100%{transform:translateY(-50px) scale(.8,.9);opacity:0}}
+/* mug: steam curls up in turns, the mug gets nudged now and then */
+.tk-steam{animation:tkSteam 3.6s infinite ease-in-out}
+@keyframes tkSteam{0%{transform:translate(0,6px) scale(.8,.8);opacity:0}25%{transform:translate(1.5px,2px) scale(.95,.95);opacity:.9}55%{transform:translate(-1.5px,-3px) scale(1,1);opacity:.7}100%{transform:translate(1px,-10px) scale(1.1,1.1);opacity:0}}
+.toy svg g.tk-d2{animation-delay:calc(var(--dl,0s) - 1.2s)}
+.toy svg g.tk-d3{animation-delay:calc(var(--dl,0s) - 2.4s)}
+.tk-m-mug{animation:tkMug 6.4s infinite ease-in-out}
+@keyframes tkMug{0%,76%,96%,100%{transform:rotate(0)}80%{transform:rotate(-5deg)}84%{transform:rotate(4deg)}88%{transform:rotate(-2.5deg)}92%{transform:rotate(1deg)}}
+/* globe: spins and rocks on its stand */
+.tk-spin{animation:tkSpin 10s infinite linear}
+@keyframes tkSpin{from{transform:translateX(0)}to{transform:translateX(-52px)}}
+.tk-g-rock{--a:-4deg;--b:4deg;animation:tkSway 2.6s infinite alternate cubic-bezier(.37,0,.63,1)}
+/* rocket: stands on its fins, shakes as it fires up, lifts off on a long flame, hovers and lands */
+.tk-k-lift{animation:tkKLift 6s infinite}
+@keyframes tkKLift{0%,44%{transform:translateY(0) scale(1,1);animation-timing-function:ease-in-out}50%{transform:translateY(1.5px) scale(1.05,.94);animation-timing-function:cubic-bezier(.2,.7,.3,1)}64%{transform:translateY(-22px) scale(.97,1.04);animation-timing-function:ease-in-out}76%{transform:translateY(-17px) scale(1,1);animation-timing-function:ease-in-out}86%{transform:translateY(-20px) scale(1,1);animation-timing-function:cubic-bezier(.5,0,.7,.4)}96%{transform:translateY(0) scale(1.04,.95);animation-timing-function:ease-out}100%{transform:translateY(0) scale(1,1)}}
+.tk-k-burn{transform:scale(1,.1);animation:tkKBurn 6s infinite ease-in-out}
+@keyframes tkKBurn{0%,40%,100%{transform:scale(1,.1)}46%{transform:scale(1,.3)}50%{transform:scale(1.05,.42)}64%{transform:scale(1.15,1.9)}76%{transform:scale(1.1,1.7)}86%{transform:scale(1.08,1.6)}96%{transform:scale(1,.4)}}
+.tk-k-sh{animation:tkKSh 6s infinite ease-in-out}
+@keyframes tkKSh{0%,44%,96%,100%{transform:scale(1,1);opacity:1}64%{transform:scale(.66,.66);opacity:.55}86%{transform:scale(.7,.7);opacity:.6}}
+.tk-k-rumble{animation:tkKRumble 6s infinite linear}
+@keyframes tkKRumble{0%,34%,66%,100%{transform:translateX(0) rotate(0)}36%,40%,44%,48%,52%,56%,60%,64%{transform:translateX(-.5px) rotate(-.7deg)}38%,42%,46%,50%,54%,58%,62%{transform:translateX(.5px) rotate(.7deg)}}
+.tk-flame{animation:tkFlame .22s infinite ease-in-out alternate}
+@keyframes tkFlame{from{transform:scale(1,1)}to{transform:scale(.85,.7)}}
+.row-label{position:absolute;left:0;top:0;white-space:nowrap;color:var(--muted);pointer-events:none;display:flex;gap:10px;align-items:baseline}
+.row-label .rl-code{color:var(--accent)}
+
+/* caption */
+.caption{position:fixed;left:50%;top:var(--capTop);transform:translateX(-50%);width:min(560px,64vw);text-align:center;z-index:20;pointer-events:none}
+.cap-l{position:relative;display:block;overflow:hidden;padding-bottom:.12em}
+.cap-l .cap-in{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap-l .cap-in.out{position:absolute;left:0;right:0;top:0}
+.cap-name{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.cap-open{pointer-events:auto;display:block;width:100%;text-align:center}
+.cap-sub{color:var(--accent);margin-top:8px}
+.cap-meta{color:var(--muted);margin-top:6px}
+/* under the caption: today's "why it matters", or what to do with a shelf of pins */
+.caption.has-x .cap-meta{display:none}
+.cap-x{margin-top:8px}
+.cap-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.cap-acts .box{pointer-events:auto;height:30px;background:var(--paper)}
+.cap-acts .box:hover{background:var(--ink)}
+
+/* arrows, play, shelf nav */
+.arrow,.play,.sbtn{position:fixed;z-index:21;width:44px;height:44px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--paper)}
+.arrow svg,.sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.arrow{top:calc(var(--capTop) + 8px)}
+#prevBook{left:calc(50% - min(280px,32vw) - 72px)}
+#nextBook{left:calc(50% + min(280px,32vw) + 28px)}
+.play{top:calc(var(--capTop) + 8px);left:calc(50% + min(280px,32vw) + 84px);border-color:transparent}
+.play svg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg)}
+.play circle{fill:none;stroke-width:1}
+.play .track{stroke:rgba(var(--ln),.35)}
+.play .prog{stroke:var(--accent);stroke-width:1.6}
+.play .ico{width:0;height:0;border-left:9px solid var(--ink);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.play.on .ico{width:9px;height:11px;border:0;border-left:3px solid var(--ink);border-right:3px solid var(--ink);margin-left:0}
+.shelfnav{position:fixed;right:32px;top:calc(var(--Y0) - 70px);z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px}
+.shelfnav .sbtn{position:static}
+.shelfnav .mono{color:var(--muted)}
+
+/* footer */
+.foot{position:fixed;left:0;right:0;bottom:0;height:var(--foot);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 32px;background:var(--paper);z-index:30;color:var(--muted);border-top:1px solid rgba(var(--ln),.08)}
+.foot .fr{justify-self:end}
+.foot .fl{display:flex;align-items:center;gap:14px;min-width:0}
+.tod{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid rgba(var(--ln),.3);color:var(--ink);white-space:nowrap;transition:background-color .25s var(--ease),color .25s var(--ease)}
+.tod:hover{background:var(--ink);color:var(--paper)}
+.tod .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tod b{font-weight:600;max-width:20ch;overflow:hidden;text-overflow:ellipsis}
+.tod b:empty{display:none}
+.tod b::before{content:"\00b7\00a0";font-weight:400;opacity:.6}
+@media (max-width:1180px){ .tod b{display:none} }
+@media (max-width:980px){ #hint{display:none} }
+/* a short message after a pin */
+.toast{position:fixed;left:50%;top:calc(var(--top) + var(--tabs) + 14px);transform:translate(-50%,0);z-index:39;max-width:calc(100vw - 32px);padding:10px 14px;background:var(--ink);color:var(--paper);text-align:center;line-height:1.35;pointer-events:none}
+
+/* grain over everything */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.35;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.32 0 0 0 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* cursor */
+.cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none}
+.cursor.away{visibility:hidden}
+.cur-ring,.cur-fill{position:absolute;left:-29px;top:-29px;width:58px;height:58px;border-radius:50%}
+.cur-ring{border:1px solid var(--rule)}
+.cur-fill{background:var(--accent);transform:scale(0)}
+.cur-dot{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.cur-lbl{position:absolute;left:-40px;top:-8px;width:80px;text-align:center;color:#fff;transform:scale(0);font-weight:600}
+
+/* entrance */
+.gate{--paper:#121110;--sheet:#1A1816;--ink:#EEE8DF;--muted:#9C948A;--rule:rgba(238,232,223,.8);--ln:238,232,223;color:var(--ink);
+  position:fixed;inset:0;z-index:38;background:var(--paper);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;outline:none;scrollbar-width:none}
+.gate::-webkit-scrollbar{display:none}
+.g-dots{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(var(--ln),.075) 1px,transparent 1.3px);background-size:24px 24px}
+.g-head{position:fixed;left:0;right:0;top:0;height:var(--top);display:flex;justify-content:space-between;align-items:center;padding:0 32px;z-index:3;pointer-events:none}
+.g-head > *{pointer-events:auto}
+.g-brand{display:flex;align-items:center;gap:12px}
+.g-brand b{font-weight:700;font-size:18px;letter-spacing:-.02em}
+.g-brand .mono{color:var(--muted)}
+.gate .logo-mark{width:34px;height:34px}
+.g-hero{flex:none;display:block;height:min(44vh,44svh,60vw);aspect-ratio:84/100;margin:0 0 0 .06em}
+.g-hero .hh-cur{animation:hhBlink 1.06s steps(1,end) infinite}
+@keyframes hhBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.g-scroll{position:relative}
+.g-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.g-cam{flex:none;display:flex;align-items:center;width:100%;height:100%;transform-origin:0 0}
+.g-veil{display:none;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.g-track{display:flex;flex-wrap:nowrap;align-items:center;column-gap:.28em;padding:0 10vw 0 8vw;font-weight:700;font-size:clamp(56px,14vh,156px);letter-spacing:-.045em;line-height:1;white-space:nowrap;will-change:transform}
+.gi{flex:none;position:relative}
+.w{display:inline-block}
+.cm{margin-left:-.2em}
+.g1{margin-left:.22em}.g2{margin:0 .3em}.g3{margin-right:.55em}.g4{margin-left:.5em}
+.t-r{color:var(--red)} .t-b{color:var(--blue)}
+.outl{color:transparent;-webkit-text-stroke:2.5px var(--ink)}
+.ann{position:absolute;left:.1em;bottom:100%;margin-bottom:12px;font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:0;line-height:1;color:var(--muted);white-space:nowrap}
+.ico{display:block;width:1em;height:.92em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ico.wide{width:2em}
+.ico.r{color:var(--red)} .ico.b{color:var(--blue)}
+.g-books{display:inline-flex;align-items:flex-end;gap:.035em;height:1.06em;margin:0 .1em}
+.g-sp{display:block;width:.2em;height:1.06em;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.g-sp:nth-child(3n){height:.95em}
+.g-sp:nth-child(4n+2){height:1em}
+.g-sp.lean{transform:rotate(10deg);transform-origin:100% 100%;margin-left:.1em}
+.g-sp img{display:block;width:100%;height:100%;object-fit:cover}
+.g-end{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(440px,82vw);margin-left:.4em;font-size:16px;font-weight:500;letter-spacing:0;line-height:1.3;white-space:normal}
+.g-enter{display:inline-flex;align-items:center;gap:16px;height:76px;padding:0 30px 0 34px;background:var(--ink);color:var(--paper);font-weight:700;font-size:30px;letter-spacing:-.025em;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.g-enter:hover{background:var(--red);color:#fff}
+.g-enter svg{width:30px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.g-secs{display:flex;gap:10px;flex-wrap:wrap}
+.g-sec{height:40px;padding:0 14px;gap:10px}
+.g-sec .n{color:var(--muted)}
+.g-sec:hover .n{color:inherit}
+.g-safe{color:var(--muted);max-width:40ch;margin:4px 0 0;line-height:1.5}
+.g-foot{position:fixed;left:0;right:0;bottom:0;height:var(--foot);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:3;color:var(--muted);pointer-events:none}
+.g-bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--red),var(--blue));transform-origin:0 50%;transform:scaleX(0);z-index:3}
+.g-hint-arrow{display:inline-block;margin-left:6px}
+.gate.g-static .g-scroll{height:auto !important}
+.gate.g-static .g-cam{display:block;width:auto;height:auto;transform:none !important}
+.gate.g-static .g-pin{position:static;height:auto;overflow:visible;display:block;padding:calc(var(--top) + 48px) 0 calc(var(--foot) + 64px)}
+.gate.g-static .g-track{flex-wrap:wrap;white-space:normal;row-gap:.5em;padding:0 32px;font-size:clamp(40px,6.2vw,92px);transform:none !important}
+.gate.g-static .g-end{flex-basis:100%;margin:.4em 0 0}
+.gate.g-static .g-hero{height:min(30vh,40vw);margin:0 .1em}
+.gate.g-static .g-bar,.gate.g-static .g-hint{display:none}
+.gate.g-static .g-foot{position:static}
+.g-hint,.g-note{white-space:nowrap}
+.g-h-enter{display:none}
+/* phones: the whole title first. Scrolling pushes in on it, then it breaks up in blocks over the shelves */
+.g-title{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--top) 7vw calc(var(--foot) + 4vh)}
+.g-t-mark{display:block;width:23vw;aspect-ratio:84/100;margin:0 0 6vw -1vw}
+.g-t-mark svg{display:block;width:100%;height:100%}
+.g-t-mark .hh-cur{animation:hhBlink 1.06s steps(1,end) infinite}
+.g-t-name{display:inline-block;font-weight:700;font-size:17.5vw;letter-spacing:-.045em;line-height:1;white-space:nowrap;margin-left:-.04em}
+.g-t-line{opacity:var(--zo,1);transform-origin:0 0;margin:6vw 0 0;max-width:17em;font-size:clamp(17px,5vw,24px);font-weight:500;line-height:1.35;letter-spacing:-.01em;color:var(--muted)}
+.g-t-line b{font-weight:500;color:var(--ink)}
+.g-nb{white-space:nowrap}
+.gate.g-zoom .g-title{display:flex}
+.gate.g-zoom .g-cam,.gate.g-zoom .g-track,.gate.g-zoom .g-dots,.gate.g-dolly .g-dots{display:none}
+.gate.g-zoom .g-veil{display:block}
+.gate.g-zoom .g-t-mark,.gate.g-zoom .g-t-name{visibility:hidden}
+.gate.g-zoom .g-scroll{height:var(--zh,250vh) !important}
+.gate.g-zoom .g-pin{position:sticky;display:block;padding:0;overflow:hidden;height:100vh;height:100dvh;height:var(--gh,100dvh)}
+.gate.g-dolly .g-pin{background-color:var(--paper);background-image:radial-gradient(rgba(var(--ln),.075) 1px,transparent 1.3px);background-size:24px 24px}
+.gate.g-push .g-track{will-change:auto}
+.gate.g-zoom .g-foot{position:fixed}
+.gate.g-zoom .g-head,.gate.g-zoom .g-foot,.gate.g-dolly .g-head,.gate.g-dolly .g-foot{opacity:var(--zf,1)}
+.gate.g-zoom .g-hint{display:inline}
+.gate.g-zoom .g-h-read,.gate.g-zoom .g-note{display:none}
+.gate.g-zoom .g-h-enter{display:inline}
+.gate.g-zoom .g-bar{display:block}
+.gate.g-zoom .g-hint-down{animation:gNudge 1.6s cubic-bezier(.37,0,.63,1) infinite alternate}
+@keyframes gNudge{from{transform:none}to{transform:translateY(4px)}}
+.gate.g-far .g-head > *{pointer-events:none}
+.gate.g-zoom .g-head:focus-within,.gate.g-dolly .g-head:focus-within{opacity:1}
+.gate.g-peek{background:transparent}
+.gate.g-peek .g-bar{display:none}
+
+/* detail sheet */
+.detail{position:fixed;inset:0;z-index:35}
+.sheet{position:absolute;inset:0;background:var(--sheet);display:grid;grid-template-columns:minmax(0,1fr) min(50vw,calc(100svh * .64));overflow:hidden}
+.d-art{grid-column:2;grid-row:1;position:relative;height:100svh;background:var(--paper)}
+.d-art svg{display:block;width:100%;height:100%}
+.d-text{grid-column:1;grid-row:1;align-self:center;padding:110px clamp(32px,7vw,128px) 72px;max-width:780px}
+.m{overflow:hidden;padding-bottom:.1em}
+.m .l{margin:0;display:block}
+.d-title{font-weight:700;font-size:clamp(44px,6vw,96px);line-height:.98;letter-spacing:-.035em;margin:16px 0 18px}
+.d-meta{color:var(--muted);line-height:1.6}
+.d-desc{font-size:21px;line-height:1.45;max-width:36ch;margin-top:26px !important}
+.d-note{font-family:var(--mono);font-size:13.5px;line-height:1.55;color:var(--ink);border-left:2px solid var(--accent);padding-left:12px;max-width:52ch;margin-top:16px !important}
+.d-credit{color:var(--muted);font-size:14px;line-height:1.55;max-width:50ch;margin-top:22px !important}
+.d-why{border-left:2px solid var(--green);padding-left:12px;max-width:44ch;font-size:17px;line-height:1.45;margin-top:18px !important}
+.d-why .lbl{display:block;color:var(--green);margin-bottom:6px}
+.d-link-wrap{margin-top:30px !important}
+.m .d-link-wrap{display:flex;gap:10px;flex-wrap:wrap}
+.d-link-wrap .box{height:40px;padding:0 16px}
+#dPin[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* share my shelf */
+.share{position:fixed;inset:0;z-index:37;display:grid;place-items:center;padding:16px;background:rgba(21,20,19,.5);overflow-y:auto}
+.sh-card{width:min(540px,100%);background:var(--sheet);padding:30px 30px 26px;user-select:text;-webkit-user-select:text}
+.sh-card h2{font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.025em;margin:0 0 10px}
+.sh-card .sh-intro{font-size:16px;line-height:1.5;margin:0 0 22px;max-width:46ch}
+.sh-card #shLink{font-family:var(--mono);font-size:14px;color:var(--muted);text-overflow:ellipsis}
+/* tool of the day: a small card on entering, once a day */
+.tod-card{width:min(480px,100%)}
+.tod-card p{margin:0}
+.tod-card .tod-k{color:var(--green);margin-bottom:12px}
+.tod-card h2{margin:0 0 8px;overflow-wrap:anywhere}
+.tod-card .tod-shelf{color:var(--muted);margin-bottom:16px}
+.tod-card .tod-desc{font-size:17px;line-height:1.45}
+.tod-card .tod-why{margin:16px 0 22px !important;max-width:none}
+.tod-card .tod-note{margin-top:16px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.d-close{position:absolute;top:24px;right:24px;background:var(--sheet);z-index:2}
+
+/* submit panel */
+.submit{position:fixed;inset:0;z-index:36}
+.s-sheet{position:absolute;inset:0;background:var(--sheet);overflow-y:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+.s-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:0 32px;height:var(--top);background:var(--sheet);z-index:2}
+.s-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,96px);max-width:1120px;margin:0 auto;padding:24px 32px 96px}
+.s-grid h2{font-weight:700;font-size:clamp(38px,4.6vw,66px);line-height:1;letter-spacing:-.03em;margin:0 0 14px}
+.s-intro{font-size:18px;line-height:1.5;color:var(--ink);max-width:44ch;margin:0 0 26px}
+form label{display:block;margin-bottom:18px}
+form label > span{display:block;margin-bottom:8px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(var(--ln),.45);border-radius:0;padding:6px 0 8px;outline:none}
+select{appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 6px top 14px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 0 top 14px/6px 6px no-repeat}
+select option,select optgroup{background:var(--sheet);color:var(--ink)}
+textarea{resize:vertical;min-height:72px;line-height:1.4}
+input:focus,select:focus,textarea:focus{border-bottom-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:rgba(110,105,98,.85)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.s-err{color:var(--accent);min-height:1.2em;font-size:15px;margin:6px 0 14px}
+.s-actions{display:flex;gap:12px;flex-wrap:wrap}
+.s-actions .box{height:40px;padding:0 18px}
+.s-note{font-size:15px;color:var(--muted);margin:16px 0 0;min-height:1.2em}
+.s-side section{margin-bottom:40px}
+.s-side h3{margin:0 0 14px;color:var(--accent)}
+.s-side ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(var(--ln),.14)}
+.s-side li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(var(--ln),.14);font-size:16px}
+.s-side li.q{display:block}
+.it-badge{color:var(--muted);flex:none}
+.q-name{font-size:21px;font-weight:600}
+.q-meta{color:var(--muted);margin:6px 0 8px}
+.q-desc{font-size:16px;line-height:1.45}
+.q-repo{font-family:var(--mono);font-size:13px;margin:6px 0 10px;word-break:break-all}
+.q-repo a{color:var(--ink)}
+.q-acts{display:flex;gap:10px}
+.s-empty{color:var(--muted);font-size:15px;margin:0}
+.s-small{color:var(--muted);font-size:14px;line-height:1.55;margin:24px 0 0;max-width:46ch}
+
+/* ---------- the lit shelf, the covers and the search prompt ---------- */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+.p-edge{position:absolute;left:50%;top:-1px;height:2px;width:calc(var(--d) * 1.15);margin-left:calc(var(--d) * -.575);background:var(--accent)}
+.face.spine{box-shadow:inset 1px 0 0 rgba(255,255,255,.1),inset -1px 0 0 rgba(0,0,0,.25)}
+.face .gloss{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 18%,rgba(255,255,255,.3) 46%,rgba(255,255,255,.08) 58%,transparent 82%)}
+.book.hot .face.spine{box-shadow:inset 0 0 0 2px var(--accent),0 18px 30px -16px rgba(0,0,0,.28)}
+.tab[aria-current="true"] .tab-n{color:var(--accent);opacity:1}
+.cursor.dk .cur-ring{border-color:rgba(238,232,223,.8)}
+.cursor.dk .cur-dot{background:#EEE8DF}
+
+.srch{position:relative;isolation:isolate;height:42px;gap:10px;border-color:rgba(var(--ln),.2);background:rgba(var(--ln),.035);transition:border-color .25s var(--ease),box-shadow .35s var(--ease),background-color .25s var(--ease)}
+.srch::before{content:"";position:absolute;inset:-1px;z-index:-1;padding:1px;opacity:0;transition:opacity .3s var(--ease);
+  background:conic-gradient(from var(--ang),transparent 0 58%,var(--red) 72%,var(--blue) 86%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:spin 2.6s linear infinite;animation-play-state:paused}
+.srch:hover{border-color:rgba(var(--ln),.4)}
+.srch:focus-within{border-color:rgba(var(--acc-rgb),.45);background:#fff;box-shadow:0 16px 40px -20px rgba(0,0,0,.2)}
+.srch:focus-within::before{opacity:1;animation-play-state:running}
+.s-pr{font-family:var(--mono);font-weight:700;font-size:14px;line-height:1;color:var(--accent);flex:none}
+.s-list{background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(var(--ln),.12);border-top:2px solid var(--accent);box-shadow:0 34px 70px -26px rgba(0,0,0,.3);padding:0}
+.s-cap{display:flex;justify-content:space-between;gap:12px;padding:10px 14px 8px;color:var(--muted);border-bottom:1px solid rgba(var(--ln),.08)}
+.s-keys{display:flex;gap:16px;padding:9px 14px 10px;color:var(--muted);border-top:1px solid rgba(var(--ln),.08)}
+.s-keys b{color:var(--ink);font-weight:500}
+.s-opt{position:relative;grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px;padding:10px 14px 10px 12px;transition:background-color .15s}
+.s-opt::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--sa,var(--accent));transform:scaleY(0);transition:transform .2s var(--ease)}
+.s-opt[aria-selected="true"]{background:linear-gradient(90deg,rgba(var(--sa-rgb,var(--acc-rgb)),.1),rgba(var(--ln),.02) 70%)}
+.s-opt[aria-selected="true"]::before{transform:scaleY(1)}
+.s-opt .code{grid-column:1;grid-row:1 / 4;align-self:start;margin-top:3px;font-family:var(--mono);font-weight:700;font-size:13px;line-height:1;color:var(--sa,var(--accent))}
+.s-opt > :not(.code):not(.ret){grid-column:2}
+.s-opt .ret{grid-column:3;grid-row:1;align-self:center;font-family:var(--mono);font-size:13px;color:var(--muted);opacity:0}
+.s-opt[aria-selected="true"] .ret{opacity:1}
+.s-opt mark{background:none;color:var(--sa,var(--accent));font-weight:700}
+
+@media (max-width:767px){
+  .top{padding:0 12px;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  .tc{width:100%}
+  .srch{height:36px;padding:0 10px;gap:8px}
+  .s-list{position:fixed;left:8px;right:8px;top:calc(var(--top) - 6px)}
+  .d-flex{display:none !important}
+  .srch kbd{display:none}
+  .m-flex{display:inline-flex !important}
+  #hint{display:none}
+  .logo{padding:4px 0}
+  .logo-t{display:none}
+  .logo-name{font-size:16px;gap:6px}
+  .logo-mark{width:26px;height:26px}
+  .logo-sec{display:none}
+  .secsw button{padding:0 8px;gap:6px}
+  .secsw .dot{width:6px;height:6px}
+  @media (max-width:430px){ .secsw button{padding:0 7px} .secsw .dot{display:none} }
+  .secsw .d-only,.secsw .n{display:none}
+  .secsw .m-only{display:inline}
+  .tabs-inner{justify-content:flex-start;padding:0 12px;gap:0}
+  .tab{padding:0 11px}
+  .row-label{display:none}
+  .caption{width:calc(100vw - 120px)}
+  .arrow{width:40px;height:40px;top:calc(var(--capTop) + 6px)}
+  #prevBook{left:12px}
+  #nextBook{left:auto;right:12px}
+  .play{display:none}
+  .shelfnav{top:auto;bottom:calc(var(--foot) + 12px);right:12px;flex-direction:row;gap:8px}
+  .shelfnav .sbtn{width:40px;height:40px}
+  .foot{grid-template-columns:1fr auto;padding:0 14px}
+  .foot .fl{gap:8px}
+  .foot .fl .box{height:28px;padding:0 10px}
+  .cap-x{margin:4px -44px 0}
+  .cap-acts .box{height:28px;padding:0 10px}
+  [data-sec="picks"] .shelfnav{display:none}
+  .sh-card{padding:22px 18px 20px}
+  .sh-card h2{font-size:28px}
+  .tod-card .tod-desc{font-size:16px}
+  .tod-card .s-actions{gap:8px}
+  .tod-card .s-actions .box{padding:0 14px}
+  .d-why{font-size:16px}
+  .foot .fc{display:none}
+  .g-head,.g-foot{padding:0 16px}
+  .g-note{display:none}
+  .gate.g-static:not(.g-zoom) .g-note{display:inline}
+  .g-brand .mono{display:none}
+  .g-track{font-size:clamp(48px,11vh,104px);padding:0 14vw 0 7vw}
+  .g-enter{height:64px;font-size:24px;padding:0 24px}
+  .sheet{display:block;overflow-y:auto;overscroll-behavior:contain}
+  .d-art{height:46svh}
+  .d-text{padding:28px 22px 72px}
+  .d-desc{font-size:19px}
+  .d-close{position:fixed;top:14px;right:14px}
+  .s-head{padding:0 14px}
+  .s-grid{grid-template-columns:1fr;padding:12px 18px 80px}
+  .two{grid-template-columns:1fr;gap:0}
+}
+@media (max-width:767px){
+  .srch{height:36px}
+  .s-keys{display:none}
+  .cap-name{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .srch::before{animation:none !important}
+  .toy svg g,.toy-in,.logo-mark,.g-hero *,.g-t-mark *,.g-hint-down{animation:none !important}
+}
+</style>
+</head>
+<body>
+<section class="gate" id="gate" tabindex="-1" aria-label="Root Shelf, the entrance">
+  <div class="g-dots" aria-hidden="true"></div>
+  <header class="g-head">
+    <div class="g-brand"><span class="logo-mark" aria-hidden="true"><!--MARK:fmG--></span><b>Root Shelf</b><span class="mono">open-source security tools</span></div>
+    <button class="box lbl" id="gSkip" type="button">Skip to the library</button>
+  </header>
+  <div class="g-scroll" id="gScroll">
+    <div class="g-pin" id="gPin">
+      <canvas class="g-veil" id="gVeil" aria-hidden="true"></canvas>
+      <h1 class="sr">Root Shelf</h1>
+      <div class="g-title" id="gTitle">
+        <span class="g-t-mark" aria-hidden="true"><!--MARKHERO2--></span>
+        <span class="g-t-name" aria-hidden="true">R<span id="gO">o</span>ot Shelf</span>
+        <p class="g-t-line">is a library where every <b><span class="g-nb">open-source</span> security tool</b> becomes a book.</p>
+      </div>
+      <div class="g-cam" id="gCam">
+      <div class="g-track" id="gTrack">
+        <span class="gi w">Root</span>
+        <span class="gi w">Shelf</span>
+        <span class="gi g-hero" id="gHero" aria-hidden="true"><!--MARKHERO--></span>
+        <span class="gi w">is a library</span>
+        <span class="gi w g1">where every</span>
+        <span class="gi w outl">open-source</span>
+        <span class="gi g-books" data-sec="trad" aria-hidden="true"></span>
+        <span class="gi w">security tool</span>
+        <span class="gi w g3">becomes a book.</span>
+        <svg class="gi ico r" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M6.5 9.5l3.5 3-3.5 3"/><path d="M12.5 16h5"/></svg>
+        <span class="gi w g1">Pull down the classics that</span>
+        <span class="gi w t-r">map networks<span class="ann" aria-hidden="true">// recon</span></span>
+        <svg class="gi ico r" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.5-6.5"/><circle cx="15.5" cy="15" r=".9"/></svg>
+        <span class="gi w cm">,</span>
+        <span class="gi w g1 t-r">crack hashes<span class="ann" aria-hidden="true">// passwords</span></span>
+        <svg class="gi ico r" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20.5 2.5"/><path d="M16.5 6.5l3 3"/><path d="M14 9l2.2 2.2"/></svg>
+        <span class="gi w g1">and</span>
+        <span class="gi w t-r">take binaries apart<span class="ann" aria-hidden="true">// reversing</span></span>
+        <svg class="gi ico r" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2l6.3 6.3"/><path d="M7.5 7.5v5"/><path d="M10.5 7.5h2v5h-2z"/></svg>
+        <svg class="gi ico wide g2" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12c4-8 8-8 11 0s7 8 11 0 7-8 11 0 7 8 11 0"/></svg>
+        <span class="gi w">then turn the page to</span>
+        <span class="gi w t-b">AI tools</span>
+        <svg class="gi ico b" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><path d="M9.5 2v3.5M14.5 2v3.5M9.5 18.5V22M14.5 18.5V22M2 9.5h3.5M2 14.5h3.5M18.5 9.5H22M18.5 14.5H22"/><path d="M9.5 14.5l1.5-5 1.5 5M10 13h2M14.5 9.5v5"/></svg>
+        <span class="gi g-books" data-sec="ai" aria-hidden="true"></span>
+        <span class="gi w g1">that</span>
+        <span class="gi w t-b">red-team models<span class="ann" aria-hidden="true">// llm testing</span></span>
+        <svg class="gi ico b" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+        <span class="gi w cm">,</span>
+        <span class="gi w g1 t-b">guard prompts<span class="ann" aria-hidden="true">// guardrails</span></span>
+        <svg class="gi ico b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10.5C7.4 20.1 4 16.5 4 11.5v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <span class="gi w g1">and</span>
+        <span class="gi w t-b">hunt bugs<span class="ann" aria-hidden="true">// ai for defense</span></span>
+        <svg class="gi ico b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5a3.5 3.5 0 017 0"/><rect x="7" y="7.5" width="10" height="12" rx="5"/><path d="M12 10v9.5M3 13.5h4M17 13.5h4M4 7.5l3 2M20 7.5l-3 2M4 21l3-2.5M20 21l-3-2.5"/></svg>
+        <span class="gi w g3">in code.</span>
+        <svg class="gi ico wide r" viewBox="0 0 48 24" aria-hidden="true"><path d="M3 7C11 21 19 3 27 15S41 21 45 7"/></svg>
+        <span class="gi w g1"><span id="gTotal">316</span> books.</span>
+        <span class="gi w"><span id="gShelves">15</span> shelves.</span>
+        <span class="gi w outl">All open source.</span>
+        <svg class="gi ico wide g2" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h41"/><path d="M34 4l9 8-9 8"/></svg>
+        <div class="gi g-end">
+          <button class="g-enter" id="gEnter" type="button">Enter library<svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 10h27M20 2l8 8-8 8"/></svg></button>
+          <div class="g-secs">
+            <button class="box lbl g-sec" type="button" data-enter="ai"><span class="dot b" aria-hidden="true"></span>AI tools<span class="mono n" data-count="ai">145</span></button>
+            <button class="box lbl g-sec" type="button" data-enter="picks" data-row="new"><span class="dot g" aria-hidden="true"></span>New this week</button>
+            <button class="box lbl g-sec" type="button" data-enter="trad"><span class="dot r" aria-hidden="true"></span>Traditional tools<span class="mono n" data-count="trad">171</span></button>
+          </div>
+          <p class="mono g-safe">Use security tools only on systems you own or have permission to test.</p>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <footer class="g-foot">
+    <span class="mono g-hint"><span class="g-h-read">Scroll to read<span class="g-hint-arrow" aria-hidden="true">&rarr;</span></span><span class="g-h-enter">Scroll to enter<span class="g-hint-arrow g-hint-down" aria-hidden="true">&darr;</span></span></span>
+    <span class="mono g-note">Every book is an open-source project</span>
+  </footer>
+  <div class="g-bar" id="gBar" aria-hidden="true"></div>
+</section>
+
+<div id="main">
+  <header class="top">
+    <div class="tl"><button class="logo" id="logoBtn" type="button" aria-label="Root Shelf, back to the entrance">
+      <span class="logo-name"><span class="logo-mark" aria-hidden="true"><!--MARK:fmT--></span><span class="logo-t">Root Shelf</span></span>
+      <span class="lbl logo-sec" id="logoSec">Traditional tools</span>
+    </button></div>
+    <div class="tc" role="search">
+      <label class="srch"><span class="s-pr" aria-hidden="true">~#</span><span class="sr">Search the tools</span><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 316 tools" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list"><kbd class="d-only" aria-hidden="true">/</kbd></label>
+      <ul class="s-list" id="qList" role="listbox" aria-label="Matching tools" hidden></ul>
+    </div>
+    <div class="tr">
+    <div class="secsw" role="group" aria-label="Sections">
+      <button type="button" data-secbtn="ai" aria-pressed="true" class="lbl"><span class="dot b" aria-hidden="true"></span><span class="d-only">AI tools</span><span class="m-only">AI</span><span class="mono n" data-count="ai">145</span></button>
+      <button type="button" data-secbtn="picks" aria-pressed="false" class="lbl"><span class="dot g" aria-hidden="true"></span><span class="d-only">New &amp; picks</span><span class="m-only">Picks</span></button>
+      <button type="button" data-secbtn="trad" aria-pressed="false" class="lbl"><span class="dot r" aria-hidden="true"></span><span class="d-only">Traditional tools</span><span class="m-only">Traditional</span><span class="mono n" data-count="trad">171</span></button>
+    </div>
+    <button class="box lbl d-flex" id="submitBtn" type="button">Suggest a tool</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Shelves"><div class="tabs-inner" id="tabsInner"><span class="tab-ind" id="tabInd"></span></div></nav>
+  <section class="stage" id="stage" aria-label="Tool shelves" tabindex="0" aria-describedby="howto">
+    <p class="sr" id="howto">Each book is an open-source security tool. Use the left and right arrow keys to move along a shelf, up and down to change shelf, and Enter to open the book in front. The sections run AI tools, New and picks, then Traditional tools. Press P to pin the book in front to My shelf, which sits in the New and picks section beside this week's new tools. The Tool of the day button in the footer shows today's tool, always an AI tool, and why it matters.</p>
+    <div class="blayer" id="under" aria-hidden="true"></div>
+    <div class="world" id="world"></div>
+    <div class="blayer" id="over" aria-hidden="true"></div>
+  </section>
+  <div class="caption" id="caption">
+    <button type="button" class="cap-open" id="capOpen"><span class="cap-l cap-name" aria-hidden="true"></span></button>
+    <span class="cap-l cap-sub lbl" aria-hidden="true"></span>
+    <span class="cap-l cap-meta mono" aria-hidden="true"></span>
+    <div class="cap-x" id="capX">
+      <div class="cap-acts" id="capActs" hidden>
+        <button type="button" class="box lbl" id="shareBtn">Share my shelf</button>
+        <button type="button" class="box lbl" id="unpinBtn">Unpin this book</button>
+        <button type="button" class="box lbl" id="keepBtn">Save to my shelf</button>
+      </div>
+    </div>
+    <p class="sr" id="capLive" aria-live="polite"></p>
+  </div>
+  <button class="arrow" id="prevBook" type="button" aria-label="Previous book"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+  <button class="arrow" id="nextBook" type="button" aria-label="Next book"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+  <button class="play" id="play" type="button" aria-label="Play the shelf" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="19"/><circle class="prog" id="playProg" cx="22" cy="22" r="19"/></svg><span class="ico"></span></button>
+  <div class="shelfnav">
+    <button class="sbtn" id="upShelf" type="button" aria-label="Shelf above"><svg viewBox="0 0 16 16"><path d="m3 10 5-5 5 5"/></svg></button>
+    <span class="mono" id="shelfIdx">01 / 07</span>
+    <button class="sbtn" id="downShelf" type="button" aria-label="Shelf below"><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></button>
+  </div>
+  <footer class="foot">
+    <span class="lbl fl"><span id="hint"></span><button class="tod lbl" id="todBtn" type="button" hidden><span class="dot g" aria-hidden="true"></span><span>Tool of the day</span><b id="todName"></b></button><button class="box lbl m-flex" id="submitBtn2" type="button">Suggest a tool</button></span>
+    <span class="lbl fc" id="footSec">Every book is an open-source tool</span>
+    <span class="mono fr" id="footIdx">01 / 08</span>
+  </footer>
+</div>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="sheet" id="sheet">
+    <div class="d-art">
+      <svg viewBox="0 0 474 846" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <filter id="inkf" filterUnits="userSpaceOnUse" x="-240" y="-240" width="954" height="1326">
+            <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="inkm" maskUnits="userSpaceOnUse" x="0" y="0" width="474" height="846">
+            <rect width="474" height="846" fill="black"/>
+            <g filter="url(#inkf)" fill="white">
+              <circle class="ink-b"/><circle class="ink-b"/><circle class="ink-b"/><circle class="ink-b"/><circle class="ink-b"/><circle class="ink-b"/><circle class="ink-b"/>
+            </g>
+          </mask>
+        </defs>
+        <image id="dImg" width="474" height="846" preserveAspectRatio="xMidYMid slice" mask="url(#inkm)"/>
+      </svg>
+    </div>
+    <div class="d-text">
+      <div class="m"><p class="l lbl red" id="dSub"></p></div>
+      <div class="m"><h2 class="l d-title" id="dTitle"></h2></div>
+      <div class="m"><p class="l mono d-meta" id="dMeta"></p></div>
+      <div class="m"><p class="l d-desc" id="dDesc"></p></div>
+      <div class="m" id="dWhyM" hidden><p class="l d-why"><span class="lbl" id="dWhyK"></span><span id="dWhy"></span></p></div>
+      <div class="m" id="dNoteM"><p class="l d-note" id="dNote"></p></div>
+      <div class="m"><p class="l d-credit" id="dCredit"></p></div>
+      <div class="m"><p class="l d-link-wrap"><a class="box lbl" id="dLink" target="_blank" rel="noopener noreferrer">View the repository</a><button class="box lbl" id="dPin" type="button" aria-pressed="false">Pin to my shelf</button></p></div>
+    </div>
+    <button class="box lbl d-close" id="dClose" type="button">Close</button>
+  </div>
+</div>
+
+<div class="submit" id="submit" role="dialog" aria-modal="true" aria-labelledby="sTitle" hidden>
+  <div class="s-sheet" id="sSheet">
+    <div class="s-head"><span class="lbl red">Suggest a tool</span><button class="box lbl" id="sClose" type="button">Close</button></div>
+    <div class="s-grid">
+      <form id="sForm" novalidate>
+        <div class="m"><h2 class="l" id="sTitle">Put a tool on the shelf</h2></div>
+        <div class="m"><p class="l s-intro" id="sIntro"></p></div>
+        <label><span class="lbl">Name</span><input id="fName" maxlength="40" autocomplete="off" placeholder="The tool's name"></label>
+        <label><span class="lbl">Repository link</span><input id="fRepo" type="url" maxlength="200" autocomplete="off" placeholder="https://github.com/owner/project"></label>
+        <label><span class="lbl">Shelf</span><select id="fCat"></select></label>
+        <div class="two">
+          <label><span class="lbl">Licence</span><input id="fLic" maxlength="40" autocomplete="off" placeholder="MIT, GPL-3.0, Apache-2.0"></label>
+          <label><span class="lbl">Main language (optional)</span><input id="fLang" maxlength="24" autocomplete="off" placeholder="Go, Python, Rust"></label>
+        </div>
+        <label><span class="lbl">What it does</span><textarea id="fDesc" maxlength="200" rows="3" placeholder="One or two sentences"></textarea></label>
+        <p class="s-err" id="sErr" aria-live="polite"></p>
+        <div class="s-actions"><button type="submit" class="box lbl solid" id="sSend">Send suggestion</button><button type="button" class="box lbl" id="sCopy" hidden>Copy suggestion</button></div>
+        <p class="s-note" id="sNote" aria-live="polite"></p>
+        <p class="s-small">Only open-source projects belong here. Please link the project's own repository so its licence can be checked.</p>
+      </form>
+      <div class="s-side">
+        <section id="queueSec" hidden><h3 class="lbl">Waiting for your review</h3><p class="s-empty" id="queueEmpty">No suggestions are waiting.</p><ul id="queueList"></ul></section>
+        <section id="addedSec" hidden><h3 class="lbl">Added from suggestions</h3><ul id="addedList"></ul></section>
+        <section id="mineSec" hidden><h3 class="lbl">Your suggestions</h3><ul id="mineList"></ul></section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="share" id="share" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <form class="sh-card" id="shForm" novalidate>
+    <h2 id="shTitle">Share my shelf</h2>
+    <p class="sh-intro">Anyone who opens this link sees your pinned books as a shelf and can save them to their own. The list travels in the link itself, so nothing is uploaded.</p>
+    <label><span class="lbl">Shelf name (optional)</span><input id="shName" maxlength="40" autocomplete="off" placeholder="My bug bounty kit"></label>
+    <label><span class="lbl">Link</span><input id="shLink" readonly spellcheck="false"></label>
+    <div class="s-actions"><button type="submit" class="box lbl solid" id="shCopy">Copy link</button><button type="button" class="box lbl" id="shSend" hidden>Send it</button><button type="button" class="box lbl" id="shClose">Close</button></div>
+    <p class="s-note" id="shNote" aria-live="polite"></p>
+  </form>
+</div>
+<div class="share" id="tod" role="dialog" aria-modal="true" aria-labelledby="todTitle" aria-describedby="todDesc" hidden>
+  <div class="sh-card tod-card" id="todCard">
+    <p class="lbl tod-k" id="todKick"></p>
+    <h2 id="todTitle"></h2>
+    <p class="lbl tod-shelf" id="todShelf"></p>
+    <p class="tod-desc" id="todDesc"></p>
+    <p class="d-why tod-why"><span class="lbl">Why it matters</span><span id="todWhy"></span></p>
+    <div class="s-actions"><button type="button" class="box lbl solid" id="todOpen">Open the book</button><button type="button" class="box lbl" id="todSkip">Skip</button></div>
+    <p class="tod-note">Picked at random each day, so you learn one tool at a time.</p>
+  </div>
+</div>
+<div class="toast lbl" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><div class="cur-ring" id="curRing"></div><div class="cur-fill" id="curFill"></div><div class="cur-dot" id="curDot"></div><div class="cur-lbl lbl" id="curLbl">Open</div></div>
+<!--SCRIPTS-->
+</body>
+</html>

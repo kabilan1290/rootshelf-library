@@ -1,0 +1,42 @@
+/* the lettering and movement of a manga page */
+/* style.css gives every svg on the page a line of its own (for the buttons): not in here, or light words on dark get eaten */
+.mp{display:block;width:100%;height:100%;overflow:hidden;background:#fff;fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+.mp .edge{fill:none;stroke:#140d18;stroke-width:6;stroke-linejoin:miter}
+.mp .bt{font-family:"Comic Neue","Comic Sans MS",sans-serif;font-weight:700;fill:#140d18}.mp .em{font-style:italic;font-weight:700}
+/* a hair of weight for the voices, in their own colour */
+.mp .bt{stroke:#140d18;stroke-width:1.2}.mp .bb.ink .bt,.mp .capdark .bt{stroke:#fff}
+.mp .bb .line{fill:#fff;stroke:#140d18;stroke-width:9;stroke-linejoin:round}.mp .bb .fill{fill:#fff}
+.mp .bb.shout .line{stroke-width:11;stroke-linejoin:miter}
+.mp .bb.ink .line{fill:#140d18;stroke:#fff;stroke-width:8}.mp .bb.ink .fill{fill:#140d18}.mp .bb.ink .bt{fill:#fff}
+.mp .bb.think .line circle{stroke-width:5}
+.mp rect.cap{fill:#fff;stroke:#140d18;stroke-width:4.5}.mp .capdark rect.cap{fill:#140d18}.mp .capdark .bt{fill:#fff}
+.mp .fx text{font-family:Bangers,Impact,sans-serif;paint-order:stroke fill;stroke-linejoin:round}
+.mp .fx.light text{fill:#fff;stroke:#140d18;stroke-width:calc(var(--w)*2)}.mp .fx.dark text{fill:#140d18;stroke:#fff;stroke-width:calc(var(--w)*2.2)}
+.mp .ttl text{font-family:Bangers,Impact,sans-serif;fill:#fff4dc;stroke:#1a0f2c;stroke-width:22;paint-order:stroke fill;stroke-linejoin:round}
+.mp .how rect{fill:#e3392b}.mp .how text{font:700 36px "Comic Neue","Comic Sans MS",sans-serif;fill:#fff}.mp .how path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.mp .recap rect{fill:#fff;stroke:#140d18;stroke-width:6}.mp .recap text{font:700 38px "Comic Neue","Comic Sans MS",sans-serif;fill:#140d18}.mp .recap .h{font:400 72px Bangers,Impact,sans-serif}.mp .recap .b{font:400 44px Bangers,Impact,sans-serif;fill:#c62a1f}.mp .recap .s{font-size:29px;fill:#5b5160}.mp .recap .ghost{font-size:27px;fill:#c9c2cf}
+/* panels land one after another, then the voices */
+.page .mp .pn,.page .mp .bb,.page .mp .fxi,.page .mp .ttl,.page .mp .how,.page .mp .recap{opacity:0}
+.go .mp .pn{animation:pn .4s calc(var(--wait,0s) + var(--i)*.42s) forwards cubic-bezier(.2,.9,.3,1.15)}
+.go .mp .bb{animation:bb .3s calc(var(--wait,0s) + var(--i)*.42s + .26s + var(--n)*.03s) forwards cubic-bezier(.3,1.6,.5,1)}
+.go .mp .fxi{animation:slam .3s calc(var(--wait,0s) + var(--i)*.42s + .16s) forwards cubic-bezier(.2,.8,.3,1),buzz .5s calc(var(--wait,0s) + var(--i)*.42s + .46s) 3 steps(5)}
+.go .mp .ttl{animation:slam .45s .5s forwards cubic-bezier(.2,.8,.3,1)}.go .mp .how,.go .mp .recap{animation:fade .4s 1s forwards}
+.go .mp image.slow{animation:push 9s forwards ease-out}
+.go .mp .bb.ink .line{animation:ink 1.1s infinite steps(3)}
+.set .mp .pn,.set .mp .bb,.set .mp .fxi,.set .mp .ttl,.set .mp .how,.set .mp .recap{opacity:1}
+@keyframes pn{from{opacity:0;transform:translateY(26px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes bb{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes slam{from{opacity:0;transform:scale(2.3) rotate(7deg)}to{opacity:1;transform:none}}
+@keyframes buzz{0%,100%{transform:none}20%{transform:translate(-7px,4px) rotate(-1.4deg)}40%{transform:translate(6px,-5px) rotate(1.2deg)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px) rotate(-.8deg)}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes ink{0%{transform:none}33%{transform:translate(1.5px,-2px)}66%{transform:translate(-2px,1px)}}
+@keyframes fade{from{opacity:0}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page .mp *,.page .mp .fxi{animation:none!important;opacity:1!important}}
+/* how it really works */
+.mp .work text{font-family:"Comic Neue","Comic Sans MS",sans-serif;font-weight:700;fill:#1d1424}.mp .work .em{font-style:italic;fill:#b3261b}.mp .work .co,.mp .work .mo{font-family:"DejaVu Sans Mono","SF Mono",Menlo,Consolas,ui-monospace,monospace;font-weight:500}.mp .work .co{fill:#2a3fb4}
+.mp .work .wh,.mp .work .k2,.mp .work .wt,.mp .work .wq,.mp .work .wa,.mp .work .nt{font-family:Bangers,Impact,sans-serif;font-weight:400}.mp .work .top{fill:#1d1424}.mp .work .k1{fill:#f5b02e}.mp .work .k2{fill:#fff6e4;letter-spacing:1px}.mp .work .wh{fill:#b3261b}.mp .work .wt{fill:#2a3fb4}
+.mp .work .mark{fill:#2a3fb4}.mp .work .scr{fill:#1d1424}.mp .work .mo{fill:#f4eee0}.mp .work .mo.a{fill:#ffc23c}.mp .work .mo.b{fill:#8ff0ff}.mp .work .mo.c{fill:#ff8d7a}.mp .work .mo.d{fill:#9a90a6}.mp .work .dot,.mp .work .num{fill:#e3392b}.mp .work .nt{fill:#fff}
+.mp .work .th{fill:#fff6e4}.mp .work .thb{fill:#1d1424}.mp .work .zeb{fill:#f3ead6}.mp .work .fr{fill:none;stroke:#1d1424;stroke-width:4}.mp .work .pap{fill:#fff;stroke:#1d1424;stroke-width:4}.mp .work .rule{stroke:#d9cfbd;stroke-width:3;fill:none}
+.mp .work .xx,.mp .work .ok{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke:#e3392b}.mp .work .ok{stroke:#1f8f55}.mp .work .qq{fill:#1d1424}.mp .work .wq{fill:#e3392b}.mp .work .wa{fill:#1f8f55}.mp .work .opn{fill:#e9f1ff;stroke:#2a3fb4;stroke-width:4;stroke-dasharray:14 9}.mp .work .cap2{fill:#5b5160}.mp .work .ss{fill:#3a3042}
+.mp .work .ln{fill:none;stroke:#1d1424;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.mp .work .box{fill:#fff;stroke:#1d1424;stroke-width:5}.mp .work .red{fill:#e3392b}.mp .work .blu{fill:#3c5bea}.mp .work .yel{fill:#ffc23c}.mp .work .grn{fill:#2fa56b}.mp .work .ink{fill:#1d1424}.mp .work text.inv{fill:#fff6e4}
+.page .mp .work{opacity:0}.go .mp .work{animation:fade .35s var(--wait,0s) forwards}.set .mp .work{opacity:1}
