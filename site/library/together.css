@@ -9,6 +9,7 @@
 #room{position:fixed;right:calc(16px + var(--sr));top:calc(74px + var(--st));width:min(330px,calc(100vw - 32px));padding:14px 18px 16px;z-index:9}
 #room p{margin:6px 0 12px;font-size:15px}#room .row{display:flex;gap:10px;flex-wrap:wrap}
 #room-note{position:fixed;left:50%;top:calc(122px + var(--st));transform:translateX(-50%);padding:8px 16px;font-weight:700;z-index:30;max-width:92vw}
+#room-still{position:fixed;left:50%;top:calc(122px + var(--st));transform:translateX(-50%);display:grid;gap:2px;width:max-content;max-width:min(360px,92vw);padding:10px 18px 12px;font-size:15px;line-height:1.35;z-index:32}#room-still b{font-size:18px}#room-still[hidden]{display:none}
 #title #room-hello{margin:16px 0 0;font-size:16px;max-width:30em}
 #room-hello .link{padding:4px 2px;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 #enter-room{flex-direction:column;align-items:flex-start;gap:4px;padding:9px 24px 10px;background:var(--paper);line-height:1.15;text-align:left}#enter-room:hover:not(:disabled){background:#fff}

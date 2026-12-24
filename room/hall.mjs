@@ -1,6 +1,6 @@
 /* The rooms. Pure logic: no sockets, no timers, no clock of its own. A host (node.mjs, worker.mjs) hands in connections, bytes and the time.
    conn: { send(bytes), close(code), full(): is its line choked } */
-import { C, CLEN, S, VERSION, MOVED, PERSON, POINTS, CLOSE, FIRST, LAST, LOOKS, ACTS, HALF, LINKMAX, putMove, putPerson, getMove } from './wire.mjs';
+import { C, CLEN, S, VERSION, MOVED, PERSON, POINTS, CLOSE, FIRST, LAST, LOOKS, ACTS, HALF, LINKMAX, IDLE, READING, putMove, putPerson, getMove } from './wire.mjs';
 import { tidy, NO } from './links.mjs';
 export const RULES = {
   cap: 10,            // people in the room. The one number to change
@@ -13,7 +13,8 @@ export const RULES = {
   reach: 2.6,         // m from the place in front of a seat
   hold: 30000,        // ms a place, a name and a seat wait for someone whose line dropped
   away: 5 * 60000,    // ms in a background tab before the place goes to someone else
-  idle: 45 * 60000,   // ms without any sign of life in an open tab
+  idle: IDLE + 3000,  // ms without a sign of life in an open tab. The page itself lets go at IDLE; this is for pages that don't
+  reading: READING + 3000, // with a book open: reading isn't doing nothing, but a forgotten book can't keep a place all day
   rate: 6, stock: 24, // messages a second, and how many may come at once. An honest page sends four at most
   strikes: 60,        // messages over the limit before the line is cut
   wave: 1200,         // ms between two waves, cheers and so on
@@ -39,16 +40,16 @@ export class Hall {
     if (conn.tokens < 1) { st.flood++; if (++conn.strikes > this.R.strikes) this.kick(conn, CLOSE.FLOOD, now); return; } conn.tokens--;
     const op = b.byteLength ? b[0] : 0; if (!(op === C.LINK ? b.byteLength <= 1 + LINKMAX : CLEN[op]?.includes(b.byteLength)) || (op === C.HELLO) === !!conn.p) { st.bad++; return this.kick(conn, CLOSE.BAD, now); }
     const d = new DataView(b.buffer, b.byteOffset, b.byteLength), p = conn.p; if (op === C.HELLO) return this.hello(conn, d, b, now);
-    p.seen = now; const r = p.room; r.desk?.stir?.(now);
+    const r = p.room; /* a sign of life is what the visitor does himself: not a book or a tab the page names again after a dropped line (READ, AWAY below). A reader's "still here" doesn't set the librarian walking */ if (op !== C.READ && op !== C.AWAY) p.seen = now; if (op !== C.AWAY) r.desk?.stir?.(now);
     if (op === C.MOVE) { for (let o = 1; o < b.byteLength; o += 8) p.steps.push(getMove(d, o)); while (p.steps.length > POINTS * 3) p.steps.shift(); r.walk.add(p); }
     else if (op === C.SIT) { this.walk(p, now, true); this.sit(p, d.getUint32(1, true)); }
     else if (op === C.WAVE) { const k = b[1]; if (k >= ACTS.length || now - p.waved < this.R.wave) { st.dropped++; return; } p.waved = now; this.tell(r, [S.WAVE, p.id, k]); }
-    else if (op === C.READ) { const k = d.getUint32(1, true); if (k === p.book) return; if (k && this.books && !this.books.has(k)) { st.dropped++; return; } p.book = k; this.tell(r, u8u32(S.READ, p.id, k)); this.quiet(p, !!k || p.hidden, now); }
+    else if (op === C.READ) { const k = d.getUint32(1, true); if (k === p.book) return; if (k && this.books && !this.books.has(k)) { st.dropped++; return; } p.book = k; p.seen = now; this.tell(r, u8u32(S.READ, p.id, k)); this.quiet(p, !!k || p.hidden, now); }
     else if (op === C.FIVE) this.five(p, b[1], now); else if (op === C.LINK) return this.link(p, b.subarray(1), now); else if (op === C.REPORT) this.report(p, b[1]); else if (op === C.MIC) r.desk?.mic(p, b[1] === 1, now, b.byteLength > 2 ? hex(b.subarray(2)) : '');
-    else if (op === C.AWAY) { const h = b[1] === 1; if (h !== p.hidden) { p.hidden = h; p.hiddenAt = now; } this.quiet(p, p.hidden || !!p.book, now); }
+    else if (op === C.AWAY) { const h = b[1] === 1; if (!h) p.seen = now; if (h !== p.hidden) { p.hidden = h; p.hiddenAt = now; } this.quiet(p, p.hidden || !!p.book, now); }
   }
   /* a question for the librarian comes on a road of its own, because a recording is too long for the line. The token says whose it is */
-  ask(token, q, clock) { const p = this.byToken.get(token); return p?.conn && p.room.desk ? p.room.desk.ask(p, q, clock) : Promise.resolve({ ok: false, why: 'who' }); }
+  ask(token, q, clock) { const p = this.byToken.get(token); if (p?.conn) p.seen = clock(); return p?.conn && p.room.desk ? p.room.desk.ask(p, q, clock) : Promise.resolve({ ok: false, why: 'who' }); }
   clip(n) { for (const r of this.rooms.values()) if (r.desk?.clip?.n === n) return r.desk.clip; return null; }
   /* a high five takes two: one holds up a hand, the other answers. Then both are told where to stand, face to face on the line between them */
   five(p, id, now) {
@@ -76,7 +77,7 @@ export class Hall {
       p = { id, tok, t: hex(tok), look: b[2] % LOOKS, ...this.name(r), x: here.x, y: here.y, z: here.z, ry: here.ry, flags: 0, seat: 0, book: 0, away: false, hidden: false, room: r, waved: -1e9, seen: now, budget: this.R.burst, moveAt: now, steps: [], astray: 0, hiddenAt: 0, ...NEW() };
       r.all.set(id, p); r.here++; this.byToken.set(p.t, p); if (want) this.sit(p, want, true); this.tell(r, person(S.JOIN, p)); this.stats.joins++; p.fresh1 = true;
     }
-    p.gone = 0; p.conn = conn; conn.p = p; p.seen = now; p.hidden = false; p.steps.length = 0; p.away = !!p.book; this.sync(p, now); if (p.fresh1) { p.fresh1 = false; r.desk?.came?.(p, now); }
+    p.gone = 0; p.conn = conn; conn.p = p; p.hidden = false; p.steps.length = 0; p.away = !!p.book; this.sync(p, now); if (p.fresh1) { p.fresh1 = false; r.desk?.came?.(p, now); }
   }
   /* what a sleeping host keeps for each open line, and how it puts people back when it wakes */
   note(p) { return { asks: this.asked?.get(p.conn?.ip) || [], deskAt: p.deskAt || 0, r: p.room.id, id: p.id, t: p.t, k: [...p.tok], look: p.look, first: p.first, last: p.last, x: p.x, y: p.y, z: p.z, ry: p.ry, flags: p.flags, seat: p.seat, book: p.book, away: p.away, hidden: p.hidden, hiddenAt: p.hiddenAt, seen: p.seen, link: p.link, barred: p.barred, votes: p.votes, linkN: p.linkN }; }
@@ -115,10 +116,12 @@ export class Hall {
       if (now - r.slowAt >= this.R.slow && (r.slowNews.length || r.slowMoved.size)) { r.slowAt = now; let b = null; for (const p of r.all.values()) { const f = p.freshSlow || 0; p.freshSlow = 0; if (!p.conn || !p.away) continue; if (p.conn.full?.()) { p.choked = true; continue; } if (p.choked) { this.stats.resync++; this.sync(p, now); p.freshSlow = 0; continue; } this.push(p.conn, f ? pack(r.slowNews.slice(f), r.slowMoved, now) : b ||= pack(r.slowNews, r.slowMoved, now)); } r.slowNews.length = 0; r.slowMoved.clear(); }
     }
   }
+  /* how long he may do nothing */
+  still(p) { return p.book ? this.R.reading : this.R.idle; }
   /* let go of those who didn't come back, of those whose tab lies in the background, and of those who left the page open and went out */
-  sweep(now) { const R = this.R; for (const r of [...this.rooms.values()]) for (const p of [...r.all.values()]) { if (!p.conn) { if (now - p.gone >= R.hold) this.remove(p); continue; } const code = p.hidden && now - p.hiddenAt >= R.away ? CLOSE.AWAY : now - p.seen >= R.idle ? CLOSE.IDLE : 0; if (code) { const c = p.conn; this.close(c, now); this.remove(p); c.close(code); } } }
+  sweep(now) { const R = this.R; for (const r of [...this.rooms.values()]) for (const p of [...r.all.values()]) { if (!p.conn) { if (now - p.gone >= R.hold) this.remove(p); continue; } if (r.desk?.who === p) p.seen = now; /* he talks to the librarian, or waits for the answer */ const code = p.hidden && now - p.hiddenAt >= R.away ? CLOSE.AWAY : now - p.seen >= this.still(p) ? CLOSE.IDLE : 0; if (code) { const c = p.conn; this.close(c, now); this.remove(p); c.close(code); } } }
   /* when the next of these is due, or Infinity: a sleeping host sets one alarm for it */
-  get due() { const R = this.R; let t = Infinity; for (const r of this.rooms.values()) for (const p of r.all.values()) t = Math.min(t, !p.conn ? p.gone + R.hold : Math.min(p.seen + R.idle, p.hidden ? p.hiddenAt + R.away : Infinity)); return t; }
+  get due() { const R = this.R; let t = Infinity; for (const r of this.rooms.values()) for (const p of r.all.values()) t = Math.min(t, !p.conn ? p.gone + R.hold : Math.min(p.seen + this.still(p), p.hidden ? p.hiddenAt + R.away : Infinity)); return t; }
 }
 const NEW = () => ({ offer: 0, offerAt: -1e9, fiveAt: -1e9, link: '', linkAt: -1e9, linkN: 0, asking: 0, barred: false, votes: [] });
 function linkMsg(p) { const n = p.link.length, b = new Uint8Array(3 + n); b[0] = S.LINK; b[1] = p.id; b[2] = n; for (let i = 0; i < n; i++) b[3 + i] = p.link.charCodeAt(i); return b; }

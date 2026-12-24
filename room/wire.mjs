@@ -9,6 +9,8 @@ export const S = { WELCOME: 101, SNAP: 102, JOIN: 103, LEAVE: 104, SEAT: 105, DE
 export const F = { RUN: 1, AIR: 2, CARRY: 4 };                                         // flags of a move
 export const PERSON = 22, MOVED = 9, PING = 'p', PONG = 'o';                           // ping and pong are one letter, answered without waking a room
 export const CLOSE = { BAD: 4000, FLOOD: 4008, FULL: 4009, OLD: 4010, IDLE: 4011, AWAY: 4012, ORIGIN: 4003 };
+/* how long one may do nothing in the room before the place goes to someone else. Reading is doing something: with a book open only a forgotten one ends, much later. The page asks "Still there?" ASK before the end */
+export const IDLE = 5 * 60000, READING = 45 * 60000, ASK = 30000;
 /* seats and books travel as a short number made from their id, so a page and a server of different age still understand each other */
 export function key(id) { if (!id) return 0; let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return (h >>> 0) || 1; }
 const cm = v => Math.max(-32767, Math.min(32767, Math.round(v * 100))), TURN = Math.PI * 2;

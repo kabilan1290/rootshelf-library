@@ -2,8 +2,8 @@
    const net = company({ connect: socket('wss://...'), wave, news }); net.me(x, y, z, ry, flags) every frame; for (const p of net.people(now)) draw(p).
    connect(h) opens one line and returns { send(bytes), close() }; it calls h.open(), h.data(bytes), h.shut(code). Any other way of joining people can be plugged in there.
    If the line never opens, net.people() is empty and the library is as it was. */
-import { C, S, F, VERSION, POINTS, STEP, MOVED, PERSON, CLOSE, PING, FIRST, LAST, ACTS, HALF, LINKMAX, key, putMove, getMove, getPerson } from './wire.js';
-export { F, key, ACTS, HALF, LINKMAX };
+import { C, S, F, VERSION, POINTS, STEP, MOVED, PERSON, CLOSE, PING, FIRST, LAST, ACTS, HALF, LINKMAX, IDLE, READING, ASK, key, putMove, getMove, getPerson } from './wire.js';
+export { F, key, ACTS, HALF, LINKMAX, IDLE, READING, ASK };
 export const socket = (url, WS = globalThis.WebSocket, quiet = 45000) => h => {
   const w = new WS(h.hall ? `${url}?h=${h.hall}` : url); w.binaryType = 'arraybuffer'; let last = Date.now(), over = false; const end = code => { if (over) return; over = true; clearInterval(beat); h.shut(code); };
   const beat = setInterval(() => { if (Date.now() - last > quiet) { end(4998); try { w.close(); } catch {} } else if (w.readyState === 1) w.send(PING); }, quiet / 3); // a line that has gone silent is dead, even when the browser hasn't noticed
@@ -64,7 +64,7 @@ export function company({ connect, clock = () => performance.now(), look = Math.
     /* a seat: true when it is his. Alone, every seat is free */
     sit(seatId) { const k = key(seatId); if (!up || !id) { my.seat = k; return Promise.resolve(true); } if (asked) return Promise.resolve(false); return new Promise(ok => { flush(true); let done = false; asked = v => { if (!done) { done = true; ok(v); } }; if (!put(u32(C.SIT, k))) return settle(false); const a = asked; timer(() => { if (asked === a) settle(false); }, 4000); }); },
     stand() { if (!my.seat) return; my.seat = 0; put(u32(C.SIT, 0)); sent.x = 1e9; steps.length = 0; }, taken(seatId) { const k = key(seatId); for (const q of all.values()) if (q.seat === k) return q; return null; },
-    wave(kind = 0) { put(Uint8Array.of(C.WAVE, kind)); }, read(bookId) { const k = key(bookId); if (k === my.book) return; my.book = k; put(u32(C.READ, k)); }, here() { if (up && id) put(Uint8Array.of(C.AWAY, my.hidden ? 1 : 0)); }, away(is) { if (is === my.hidden) return; my.hidden = is; put(Uint8Array.of(C.AWAY, is ? 1 : 0)); },
+    wave(kind = 0) { put(Uint8Array.of(C.WAVE, kind)); }, read(bookId) { const k = key(bookId); if (k === my.book) return; my.book = k; put(u32(C.READ, k)); }, /* still here: he did something the room can't see, such as turning a page */ here() { return !!(up && id && !my.hidden && put(Uint8Array.of(C.AWAY, 0))); }, away(is) { if (is === my.hidden) return; my.hidden = is; put(Uint8Array.of(C.AWAY, is ? 1 : 0)); },
     /* everyone else, where to draw him now */
     people(now = clock()) {
       const t = now - (lag || 0) - api.behind; for (const q of all.values()) {
