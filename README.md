@@ -2,7 +2,7 @@
 
 A 3D library of free short manga about hard ideas. Walk in, pick a book and read, alone or with others.
 
-**Open it: [rootshelf.xyz](https://rootshelf.xyz)**
+**Open it: [rootshelf.xyz](https://rootshelf.xyz)** [ Claude did the heavy lifting ; only imagination is mine ]
 
 I'm building it for the Sarvam Year-End Hackathon, 25 to 30 December 2026.
 
