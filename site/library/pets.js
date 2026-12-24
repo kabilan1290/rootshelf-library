@@ -286,7 +286,9 @@ export function pets(R, opts = {}) {
   }
   const eyeF = new THREE.Frustum(), eyeM = new THREE.Matrix4(), ball = new THREE.Sphere(V3(), 1), seesIt = (cam, x, y, z, r) => { if (!cam) return true; ball.center.set(x, y, z); ball.radius = r; return eyeF.intersectsSphere(ball); };
   const M = { x: 0, y: 0, z: 0, speed: 0, jump: 9, sit: false, on: true }, flight = railBirds(scene, R), birdNear = (x, z) => flight.near(x, z);
-  let clock = 0; const api = { perches: AP, list: [...four, ...flies], four, flies, birds: flight, free, get grid() { return grid; }, put,
+  /* the librarian has sat down: a cat that is about comes and lies beside him. True when one is there */
+  function visit(x, z) { let c = null, b = 1e9; for (const p of [ferro, neel]) { const d = hyp(p.x - x, p.z - z); if (p.f === 0 && p.mode !== 'climb' && d < b) { b = d; c = p; } } if (!c || c.petT < 2.6) return false; if (b < 0.45) { if (c.mode === 'loaf' || c.mode === 'nap' || c.mode === 'sit') c.left = Math.max(c.left, 6); return true; } if (c.mode === 'walk' && hyp(c.gx - x, c.gz - z) < 0.45) return false; const F0 = F; on(0); if (free(x, z, 0.16)) go(c, x, z, 'loaf', 14); else if (ring(c, x, z, 0, 0.36)) go(c, out.x, out.z, 'loaf', 14); on(F0); return false; }
+  let clock = 0; const api = { visit, perches: AP, list: [...four, ...flies], four, flies, birds: flight, free, get grid() { return grid; }, put,
     tick(t, dt, who, cam, sky = false) { // sky: the camera is outdoors, where only the roof shows
       me0W = who || me0; clock += dt; on(0); for (let i = 0; i < 7; i++) { look1(sweep); sweep = (sweep + 1) % grid.length; } dt = Math.min(dt, 0.1); sunAt();
       if (cam) eyeF.setFromProjectionMatrix(eyeM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const cp = cam?.position; follow(dt);

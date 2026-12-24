@@ -1,11 +1,11 @@
-/* The wire: every message a visitor or the server can send. Little endian, fixed lengths. The one text in it is a portfolio link, which links.mjs has to pass.
+/* The wire: every message a visitor or the server can send. Little endian, fixed lengths. Two carry text: a portfolio link, which links.mjs has to pass, and what the librarian says (desk.mjs).
    Used by the server, the page and the tests, so there is one description of it. */
-export const VERSION = 3;
-export const C = { HELLO: 1, MOVE: 2, SIT: 3, WAVE: 4, READ: 5, AWAY: 6, FIVE: 7, LINK: 8, REPORT: 9 };            // visitor to server
+export const VERSION = 4;
+export const C = { HELLO: 1, MOVE: 2, SIT: 3, WAVE: 4, READ: 5, AWAY: 6, FIVE: 7, LINK: 8, REPORT: 9, MIC: 10 };            // visitor to server
 export const POINTS = 3, STEP = 100;                                                    // a move carries one to three places, a tenth of a second apart: a third of the messages
-export const CLEN = { 1: [23], 2: [9, 17, 25], 3: [5], 4: [2], 5: [5], 6: [2], 7: [2], 9: [2] };        // the lengths each one may have. A link: up to LINKMAX letters
+export const CLEN = { 1: [23], 2: [9, 17, 25], 3: [5], 4: [2], 5: [5], 6: [2], 7: [2], 9: [2], 10: [2] };        // the lengths each one may have. A link: up to LINKMAX letters
 export const LINKMAX = 200;
-export const S = { WELCOME: 101, SNAP: 102, JOIN: 103, LEAVE: 104, SEAT: 105, DENY: 106, WAVE: 107, READ: 108, FULL: 109, OFFER: 110, FIVE: 111, LINK: 112, LINKED: 113 };
+export const S = { WELCOME: 101, SNAP: 102, JOIN: 103, LEAVE: 104, SEAT: 105, DENY: 106, WAVE: 107, READ: 108, FULL: 109, OFFER: 110, FIVE: 111, LINK: 112, LINKED: 113, DESK: 114, SAY: 115, NOMIC: 116, WALK: 117 }; // WALK: where the librarian goes (roam.mjs). DESK: who has the librarian's microphone. SAY: his own words, never a visitor's
 export const F = { RUN: 1, AIR: 2, CARRY: 4 };                                         // flags of a move
 export const PERSON = 22, MOVED = 9, PING = 'p', PONG = 'o';                           // ping and pong are one letter, answered without waking a room
 export const CLOSE = { BAD: 4000, FLOOD: 4008, FULL: 4009, OLD: 4010, IDLE: 4011, AWAY: 4012, ORIGIN: 4003 };

@@ -1,8 +1,13 @@
 /* The same room on Cloudflare: one Durable Object holds the one room. Nothing is stored on disk but the time of the next check.
    GET /count   how many are in, for the start screen. Asked by every visitor, so the answer is kept for 30 seconds near him and the room itself is asked rarely
-   GET /room    the line itself */
+   GET /room    the line itself
+   POST /ask    a question for the librarian: a recording or a typed line, from the one who has the microphone
+   GET /clip    what he just said, as sound
+   GET /desk    does he really work? The last trial: a question he asked himself aloud, heard and answered. Kept; a failed one is tried again after ten minutes
+   His key is a secret of this Worker, SARVAM_API_KEY. Without it the room works as before and he has no desk. LIBRARIAN_DAY and LIBRARIAN_ALL: how many rupees he may spend in a day, and in all */
 import { DurableObject } from 'cloudflare:workers'; import { Hall } from './hall.mjs'; import { floorPlan } from './floor.mjs'; import { CLOSE, PING, PONG, VERSION } from './wire.mjs'; import { namer } from './links.mjs'; import map from './map.json';
-const PLAN = floorPlan(map), PER_ADDRESS = 4, KEEP = 30;
+import { Desk, Purse, DESK } from './desk.mjs'; import { sarvam } from './sarvam.mjs'; import facts from './facts.json';
+const PLAN = floorPlan(map), PER_ADDRESS = 4, KEEP = 30, TRIAL = 1; // one more when his voice, his ears or his brief change
 
 export default { async fetch(q, env, ctx) {
   const u = new URL(q.url), origin = q.headers.get('origin'), fine = env.ORIGINS ? env.ORIGINS.split(',') : null, head = { 'access-control-allow-origin': !fine ? '*' : fine.includes(origin) ? origin : fine[0], vary: 'origin', 'content-type': 'application/json' }, room = () => env.ROOM.get(env.ROOM.idFromName('room'), { locationHint: 'apac-se' });
@@ -10,17 +15,32 @@ export default { async fetch(q, env, ctx) {
     const k = new Request(u.origin + '/count'), was = await caches.default.match(k); if (was) return new Response(was.body, { headers: { ...head, 'cache-control': 'no-store' } });
     try { const s = JSON.stringify(await room().count()); ctx.waitUntil(caches.default.put(k, new Response(s, { headers: { 'cache-control': 'max-age=' + KEEP } }))); return new Response(s, { headers: { ...head, 'cache-control': 'no-store' } }); } catch { return new Response('{"closed":true}', { status: 503, headers: head }); }
   }
+  if (u.pathname === '/desk') { try { return new Response(JSON.stringify(await room().trial()), { headers: { ...head, 'cache-control': 'no-store' } }); } catch { return new Response('{"ok":false}', { status: 503, headers: head }); } }
+  if (u.pathname === '/ask' || u.pathname === '/clip') {
+    const h = { ...head, 'cache-control': 'no-store' }, no = (code, why) => new Response(JSON.stringify({ ok: false, why }), { status: code, headers: h }); if (fine && !fine.includes(origin)) return no(403, 'origin');
+    if (u.pathname === '/clip') { if (q.method !== 'GET') return no(405, 'method'); try { const c = await room().clip(+u.searchParams.get('n')); return c ? new Response(c.bytes, { headers: { ...h, 'content-type': c.type } }) : no(404, 'gone'); } catch { return no(503, 'closed'); } }
+    if (q.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...h, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type, x-token', 'access-control-max-age': '86400' } }); if (q.method !== 'POST') return no(405, 'method');
+    const token = q.headers.get('x-token') || '', type = q.headers.get('content-type') || ''; if (!/^[0-9a-f]{16}$/.test(token)) return no(400, 'who'); const typed = type.startsWith('text/plain'); if (!typed && !/^audio\//.test(type)) return no(415, 'clip'); const b = await upTo(q, typed ? 2000 : DESK.clip); if (!b?.byteLength) return no(413, 'clip');
+    try { return new Response(JSON.stringify(await room().ask(token, typed ? { text: new TextDecoder().decode(b) } : { audio: b, type: type.slice(0, 60) })), { headers: h }); } catch { return no(503, 'closed'); }
+  }
   if (u.pathname !== '/room') return new Response('nothing here', { status: 404 }); if (q.headers.get('upgrade') !== 'websocket') return new Response('a line, please', { status: 426 }); if (fine && !fine.includes(origin)) return new Response('no', { status: 403 });
   try { return await room().fetch(q); } catch { return new Response('closed', { status: 503 }); }
 } };
 
+/* a body of at most so many bytes, or null. It stops reading there, whatever length the header claims */
+async function upTo(q, most) { if (+q.headers.get('content-length') > most || !q.body) return null; const parts = []; let n = 0; for await (const c of q.body) { n += c.byteLength; if (n > most) return null; parts.push(c); } const b = new Uint8Array(n); let o = 0; for (const c of parts) { b.set(c, o); o += c.byteLength; } return b; }
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.hall = new Hall(PLAN, JSON.parse(env.RULES || '{}')); this.hall.books = new Set(map.books); this.hall.vet = env.TEST && env.DNS ? namer({ at: env.DNS }) : namer(); this.hall.wake = p => { if (p.conn) this.keep(p.conn); this.run(); }; this.timer = null; this.born = Date.now(); this.lines = new Map(); this.came = new Map(); this.alarmAt = Infinity; ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    super(ctx, env); this.hall = new Hall(PLAN, JSON.parse(env.RULES || '{}')); this.hall.books = new Set(map.books); this.hall.vet = env.TEST && env.DNS ? namer({ at: env.DNS }) : namer(); this.hall.wake = p => { if (p?.conn) this.keep(p.conn); this.run(); }; this.timer = null; this.born = Date.now(); this.lines = new Map(); this.came = new Map(); this.alarmAt = Infinity; ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+    const secret = Object.keys(env).find(k => k.trim().toUpperCase() === 'SARVAM_API_KEY'), API = secret && String(env[secret]).trim(); if (API) { const D = { ...DESK, ...(env.LIBRARIAN_DAY && { day: env.LIBRARIAN_DAY * 100 }), ...(env.LIBRARIAN_ALL && { all: env.LIBRARIAN_ALL * 100 }), ...(env.TEST && JSON.parse(env.DESK || '{}')) }, purse = this.purse = new Purse(D, {}, note => { ctx.storage.put('purse', note).catch(() => {}); }), mind = sarvam({ key: API, facts, store: ctx.storage, ...(env.TEST && env.SARVAM && { base: env.SARVAM }) }); this.mind = mind; this.hall.staff = r => new Desk(this.hall, r, mind, purse, D); ctx.blockConcurrencyWhile(async () => { Object.assign(purse, await ctx.storage.get('purse')); this.works = !!(await ctx.storage.get('trial:' + TRIAL))?.ok; }); }
     const now = Date.now(); for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a) continue; const c = this.conn(ws, a.ip, now); if (a.p) this.hall.restore(c, a.p, now); } // woken from sleep: the lines are still open, so everybody is put back where he was
   }
-  count() { this.asked = (this.asked || 0) + 1; return this.now(); }
-  now() { return { n: this.hall.taken, max: this.hall.places, v: VERSION }; }
+  async ask(token, q) { const a = await this.hall.ask(token, q, () => Date.now()); this.run(); return a; }
+  trial() { return this.trying ||= (async () => { if (!this.mind) return { ok: false, why: 'no key', names: Object.keys(this.env).filter(k => /sarvam/i.test(k)) }; const was = await this.ctx.storage.get('trial:' + TRIAL); if (was && (was.ok || Date.now() - was.at < 600000)) return was; const now = Date.now(); if (this.purse.empty(now)) return { ok: false, why: 'purse' }; const { cost, ...t } = await this.mind.trial(); this.purse.pay(cost, now); const r = { ...t, at: now }; await this.ctx.storage.put('trial:' + TRIAL, r); this.works = r.ok; return r; })().finally(() => { this.trying = null; }); }
+  clip(n) { const c = this.hall.clip(n); return c && { bytes: c.bytes, type: c.type }; }
+  count() { this.asked = (this.asked || 0) + 1; if (this.mind && !this.works) this.ctx.waitUntil(this.trial().catch(() => {})); return this.now(); } // desk: he has proved that he works, so the page may let him in
+  now() { return { n: this.hall.taken, max: this.hall.places, v: VERSION, desk: !!this.works }; }
   conn(ws, ip, now) { const c = { ip, ws, send: b => { try { ws.send(b); } catch {} }, close: code => { try { ws.close(code); } catch {} } }; this.hall.open(c, now); this.lines.set(ws, c); return c; }
   async fetch(q) {
     const ip = q.headers.get('cf-connecting-ip') || '', now = Date.now(); let same = 0; for (const c of this.lines.values()) if (c.ip === ip) same++; for (const [k, a] of this.came) if (now - a.at > 60000) this.came.delete(k); const a = this.came.get(ip) || { n: 0, at: now }; a.n++; this.came.set(ip, a); if (!this.env.TEST && ip && (same >= PER_ADDRESS || a.n > 20)) return new Response('too many', { status: 429 });
@@ -34,5 +54,5 @@ export class Room extends DurableObject {
   run() { if (this.timer) return; if (this.hall.busy) { this.timer = setTimeout(() => { this.timer = null; this.hall.tick(Date.now()); this.run(); }, this.hall.R.tick); return; } if (this.hall.waiting) { this.timer = setTimeout(() => { this.timer = null; this.hall.sweep(Date.now()); this.run(); }, 1000); return; } this.rest(); }
   rest() { for (const c of this.lines.values()) if (c.p) this.keep(c); const due = this.hall.due; if (due < Infinity && (this.alarmAt < Date.now() || due < this.alarmAt - 1000)) { this.alarmAt = due + 500; this.ctx.storage.setAlarm(this.alarmAt); } }
   async alarm() { this.alarmAt = Infinity; this.hall.sweep(Date.now()); this.run(); }
-  peek() { return { ...this.now(), asked: this.asked || 0, people: this.hall.people, stats: this.hall.stats, born: this.born, lines: this.lines.size, timer: !!this.timer }; }
+  peek() { return { ...this.now(), asked: this.asked || 0, people: this.hall.people, stats: this.hall.stats, born: this.born, lines: this.lines.size, timer: !!this.timer, purse: this.purse?.note() }; }
 }
