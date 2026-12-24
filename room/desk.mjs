@@ -18,7 +18,7 @@ export const DESK = {
   daily: true,         // whoever has had his answers gets no more until midnight in India. false: only the pause above
   house: 24,           // questions from one address in a day: a family or a class may come, one person with ten browsers gets no further
   clip: 700000, text: 200, // the longest recording in bytes, the longest typed question in letters
-  day: 2000, all: 9000,    // paise: what he may spend in one day, and in his whole life until somebody raises it. 100 paise are a rupee
+  day: Infinity, all: Infinity, // paise he may spend in one day, and in all. No stop of our own: he goes on until the account at Sarvam is empty
   most: 340                // letters he may say in one go
 };
 const dayOf = now => Math.floor((now + 5.5 * 3600000) / 86400000); // days as they are in India
@@ -80,8 +80,8 @@ export class Desk {
     if (!this.left) this.byeP = this.canned('bye'); this.speak(a.kind, a, ST.TALK, now); return { ok: true, heard: a.heard || '', lang: this.lang };
   }
   async canned(name) { let l; try { l = await this.mind.line(name, this.lang); } catch { l = { say: line(name, this.lang, this.mind.books || 0) }; } this.purse.pay(l.cost || 0, this.now); return l; }
-  /* hello! His words for it are made once for each language and kept, so a welcome costs nothing after the first */
-  async hail(p, now) { const L = LANGS.filter(l => l[3]), lang = L[Math.floor(Math.random() * L.length)][0], mine = this.turn; this.roam.hold(now, 6500); let l = { say: line('hi', lang) }; if (!this.purse.empty(now)) try { l = await this.mind.line('hi', lang); this.purse.pay(l.cost || 0, this.now); } catch (e) { if (e?.dry) this.purse.drain(this.now); } if (this.turn !== mine || (this.st !== ST.IDLE && this.st !== ST.OUT)) return; this.lang = lang; const ms = this.say(SAY.HI, l); this.roam.until = this.now + ms + 900; this.hall.wake(); }
+  /* hello! In English for everybody, since nobody has spoken yet. It was made once and is kept, so a welcome costs nothing */
+  async hail(p, now) { const lang = 'en-IN', mine = this.turn; this.roam.hold(now, 6500); let l = { say: line('hi', lang) }; if (!this.purse.empty(now)) try { l = await this.mind.line('hi', lang); this.purse.pay(l.cost || 0, this.now); } catch (e) { if (e?.dry) this.purse.drain(this.now); } if (this.turn !== mine || (this.st !== ST.IDLE && this.st !== ST.OUT)) return; this.lang = lang; const ms = this.say(SAY.HI, l); this.roam.until = this.now + ms + 900; this.hall.wake(); }
   speak(kind, a, st, now) { const ms = this.say(kind, a); this.set(st, ms + (a.voice?.byteLength ? 700 : 350), now); } // a little air after the last word
   say(kind, a) {
     const say = String(a.say || '').slice(0, this.D.most + 80), t = new TextEncoder().encode(say), b = new Uint8Array(18 + t.length), d = new DataView(b.buffer), voice = a.voice?.byteLength ? 1 : 0, ms = Math.round(Math.min(40000, Math.max(1800, a.ms || 900 + say.length * (LANGS[langNo(this.lang)][3] ? 68 : 85)))); this.n = (this.n % 4e9) + 1; this.clip = voice ? { n: this.n, bytes: a.voice, type: a.type || 'audio/mpeg' } : null;
