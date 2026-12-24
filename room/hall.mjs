@@ -44,7 +44,7 @@ export class Hall {
     else if (op === C.SIT) { this.walk(p, now, true); this.sit(p, d.getUint32(1, true)); }
     else if (op === C.WAVE) { const k = b[1]; if (k >= ACTS.length || now - p.waved < this.R.wave) { st.dropped++; return; } p.waved = now; this.tell(r, [S.WAVE, p.id, k]); }
     else if (op === C.READ) { const k = d.getUint32(1, true); if (k === p.book) return; if (k && this.books && !this.books.has(k)) { st.dropped++; return; } p.book = k; this.tell(r, u8u32(S.READ, p.id, k)); this.quiet(p, !!k || p.hidden, now); }
-    else if (op === C.FIVE) this.five(p, b[1], now); else if (op === C.LINK) return this.link(p, b.subarray(1), now); else if (op === C.REPORT) this.report(p, b[1]); else if (op === C.MIC) r.desk?.mic(p, b[1] === 1, now);
+    else if (op === C.FIVE) this.five(p, b[1], now); else if (op === C.LINK) return this.link(p, b.subarray(1), now); else if (op === C.REPORT) this.report(p, b[1]); else if (op === C.MIC) r.desk?.mic(p, b[1] === 1, now, b.byteLength > 2 ? hex(b.subarray(2)) : '');
     else if (op === C.AWAY) { const h = b[1] === 1; if (h !== p.hidden) { p.hidden = h; p.hiddenAt = now; } this.quiet(p, p.hidden || !!p.book, now); }
   }
   /* a question for the librarian comes on a road of its own, because a recording is too long for the line. The token says whose it is */

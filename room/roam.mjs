@@ -17,6 +17,8 @@ export class Roam {
   came(p) { if (!this.queue.includes(p)) this.queue.push(p); }
   stir(now) { this.awake = now + this.R.wake; }
   busy(now) { return this.go || !this.home || this.queue.length > 0 || now < this.awake; }
+  /* somebody was foul: he turns away without a word and goes as far from him as he can */
+  shun(p, now) { this.queue = this.queue.filter(q => q !== p); this.until = now; this.stir(now); let to = 0, far = -1; for (let i = 1; i < SPOTS.length; i++) { const e = Math.hypot(SPOTS[i][0] - p.x, SPOTS[i][1] - p.z); if (e > far && i !== this.from) { far = e; to = i; } } this.let.set(p, now); this.rest = 0; this.walk(to, now); }
   hold(now, ms) { this.until = Math.max(this.until, now + ms); }
   /* one beat. Says whom he greets now, or nothing */
   tick(now) {
