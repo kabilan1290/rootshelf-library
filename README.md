@@ -4,6 +4,8 @@ A 3D library of free short manga about hard ideas. Walk in, pick a book and read
 
 **Open it: [rootshelf.xyz](https://rootshelf.xyz)** [ Claude did the heavy lifting ; only imagination is mine ]
 
+![The Root Shelf home page: the title, the Enter library button and the library door](pictures/home.webp)
+
 I'm building it for the Sarvam Year-End Hackathon, 25 to 30 December 2026.
 
 ## Why I built it
@@ -14,10 +16,33 @@ Because of AI, we stopped reading a lot of things. I want people to like reading
 
 ## What's inside
 
+![Inside the library: the librarian says welcome, next to his books, the pets and Bolt the robot](pictures/library.webp)
+
 - **Manga library:** 74 books in 343 chapters, about AI, hacking, startups, science and everyday life.
 - **Librarian:** ask him by voice or by typing. He finds a book for you and tells you about it in your language.
 - **Shared room:** up to 10 readers at a time. You see each other walk, sit and read, and you can wave or high-five.
 - **Tools shelf:** over 300 open-source security tools, drawn as books.
+
+## The manga
+
+Every book takes one hard idea and tells it as a story. Here is one cover each from six of the shelves:
+
+<p align="center">
+  <img src="pictures/cover-whisper.webp" width="130" alt="Cover of The Whisper in the Page: prompt injection">
+  <img src="pictures/cover-dragon.webp" width="130" alt="Cover of The Dragon in the Harness: agent harness">
+  <img src="pictures/cover-vault.webp" width="130" alt="Cover of The Vault of Scrambled Names: passwords and hashing">
+  <img src="pictures/cover-cake.webp" width="130" alt="Cover of The Cake Nobody Could Cut: equity">
+  <img src="pictures/cover-fall.webp" width="130" alt="Cover of She Fell Past the Line: black holes">
+  <img src="pictures/cover-ship.webp" width="130" alt="Cover of The Ship He Wouldn’t Leave: sunk cost">
+</p>
+
+And some pages from inside, about AI agents, passwords and DNA:
+
+<p align="center">
+  <img src="pictures/page-soup.webp" width="265" alt="A page about agent loops: a robot cook looks, thinks, acts and repeats">
+  <img src="pictures/page-vault.webp" width="265" alt="A page about passwords: a machine tries one stolen word on every door">
+  <img src="pictures/page-recipe.webp" width="265" alt="A page about DNA: the recipes are written on ladders">
+</p>
 
 ## What we use from Sarvam
 
