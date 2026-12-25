@@ -1,7 +1,7 @@
 /* Where the librarian is and where he goes next. The room decides, so everybody sees him in the same place. Pure logic: the time comes from outside.
    He sits on his two big books with a cat, strolls to a shelf or the window, and goes to whoever comes in to say hello. When nobody stirs he goes home and sits down, and the room can sleep. */
 import { SPOTS, STEP, way, along } from './walks.mjs';
-export const ROAM = { speed: 1.15, hail: 3.3, /* m from which he says hello */ stay: [7000, 17000], home: [22000, 45000], wake: 30000, /* ms after the last sign of life that he still strolls */ again: 10 * 60000, /* ms before the same address is welcomed once more */ yield: 1.25 };
+export const ROAM = { speed: 1.15, hail: 3.3, /* m from which he says hello */ stay: [7000, 17000], home: [22000, 45000], wake: 30000, /* ms after the last sign of life that he still strolls */ again: 4 * 3600000, /* ms before the same address is welcomed once more */ yield: 1.25 };
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 export class Roam {
   constructor(room, tell, R = ROAM) { this.r = room; this.tell = tell; this.R = R; this.from = this.to = 0; this.s = 0; this.at = 0; this.go = false; this.goal = 0; this.rest = 0; this.queue = []; this.until = 0; this.let = new Map(); this.awake = 0; }
