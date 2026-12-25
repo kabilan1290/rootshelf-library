@@ -4,9 +4,9 @@ A 3D library of free short manga about hard ideas. Walk in, pick a book and read
 
 **Open it: [rootshelf.xyz](https://rootshelf.xyz)** [ Claude did the heavy lifting ; only imagination is mine ]
 
-[![A short preview of the Root Shelf launch video. Click it to watch the video.](pictures/launch-video.webp)](pictures/launch-video.mp4)
+[![A short preview of the Root Shelf launch video. Click it to download the video.](pictures/launch-video.webp)](pictures/launch-video.mp4?raw=true)
 
-**[Watch the launch video](pictures/launch-video.mp4)**, 43 seconds with sound. Music: ["Immutable Truth"](https://github.com/taisei-project/taisei) by Tuck V (Taisei Project), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), edited. The sounds are in the [credits](pictures/launch-video-credits.md).
+**[Download the launch video](pictures/launch-video.mp4?raw=true)**, 43 seconds with sound, 9 MB. Music: ["Immutable Truth"](https://github.com/taisei-project/taisei) by Tuck V (Taisei Project), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), edited. The sounds are in the [credits](pictures/launch-video-credits.md).
 
 I'm building it for the Sarvam Year-End Hackathon, 25 to 30 December 2026.
 
