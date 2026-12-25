@@ -33,8 +33,69 @@ The librarian runs on five Sarvam models:
 
 The code for this is in `room/sarvam.mjs`.
 
+## Languages
+
+The librarian understands 23 languages and answers in the one you use:
+
+- **He answers aloud in 11:** English, Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi and Odia.
+- **He answers in writing in 12:** Urdu, Assamese, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri.
+
+The books and the rest of the site are in English.
+
 ## Built with
 
-- Plain JavaScript, with no framework
-- three.js for the 3D library
-- Cloudflare Workers and Durable Objects for the shared room and the librarian
+- **JavaScript:** nearly all of it, with no framework and nothing to install. HTML and CSS for the pages, and one small Python script that shrinks logos
+- **three.js:** the 3D library
+- **Cloudflare Workers and Durable Objects:** the shared room and the librarian
+
+## Run it on your computer
+
+You need git and Python 3, or any other small web server. The download is about 200 MB.
+
+```
+git clone https://github.com/kabilan1290/rootshelf-library
+cd rootshelf-library/site
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000. You can walk around and read every book. The shared room and the librarian need a server of their own, so here you read alone.
+
+If you change anything in `home/` or `src/`, run `node make-site.js` in the main folder to rebuild the pages.
+
+## Put it on your own Cloudflare
+
+You need Node.js 22.19 or newer and a Cloudflare account. For the librarian you also need a Sarvam API key. `my-root-shelf` stands for a name you pick.
+
+1. **Sign in.** In the main folder, run `npx wrangler login`.
+2. **Set up the room.** In `room/wrangler.jsonc`, delete the `routes` line, set `workers_dev` to `true`, and set `ORIGINS` to `https://my-root-shelf.pages.dev`.
+3. **Start the room.** This prints its address, like `https://rootshelf-room.you.workers.dev`:
+
+   ```
+   cd room
+   npx wrangler deploy
+   ```
+
+4. **Add your secrets.** Each command asks for the value, so it never lands in a file:
+
+   ```
+   npx wrangler secret put SARVAM_API_KEY
+   npx wrangler secret put LIBRARIAN_PASS
+   ```
+
+   - `SARVAM_API_KEY` is your Sarvam key. The librarian first tests himself with it, which uses a little credit.
+   - `LIBRARIAN_PASS` is optional: a pass of at least 20 characters for you as the owner. You enter it at `/library/owner/` on your site.
+
+5. **Connect the site to your room.** Put the room's address into the `rootshelf-room` line of two files:
+   - `site/library/index.html`: `wss://rootshelf-room.you.workers.dev/room`
+   - `site/library/owner/index.html`: `https://rootshelf-room.you.workers.dev`
+6. **Put the site online:**
+
+   ```
+   cd ..
+   npx wrangler pages project create my-root-shelf --production-branch main
+   npx wrangler pages deploy site --project-name my-root-shelf --branch main
+   ```
+
+If Cloudflare gives your site another address, put that one into `ORIGINS` and run `npx wrangler deploy` in `room/` again.
+
+**Without a Sarvam key**, the library, the books and the shared room all work. The librarian just isn't there.
