@@ -4,8 +4,6 @@ A 3D library of free short manga about hard ideas. Walk in, pick a book and read
 
 **Open it: [rootshelf.xyz](https://rootshelf.xyz)** [ Claude did the heavy lifting ; only imagination is mine ]
 
-![The Root Shelf home page: the title, the Enter library button and the library door](pictures/home.webp)
-
 I'm building it for the Sarvam Year-End Hackathon, 25 to 30 December 2026.
 
 ## Why I built it
