@@ -27,8 +27,6 @@ h1{margin:0;font:400 clamp(76px,13.5vw,176px)/.86 Bangers,Impact,sans-serif;whit
 #hud{position:fixed;top:calc(14px + var(--st));right:calc(16px + var(--sr));display:flex;gap:10px}
 #logo{position:fixed;left:calc(18px + var(--sl));top:calc(14px + var(--st));padding:0;border:0;background:none;font:400 34px/44px Bangers,Impact,sans-serif;color:var(--paper);paint-order:stroke fill;-webkit-text-stroke:7px var(--ink);rotate:-3deg;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:default}
 @media(max-width:400px){#logo{font-size:28px}}
-#meter{position:fixed;left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));margin:0;padding:8px 12px;font:500 13px/1.45 var(--mono);color:var(--paper);background:rgba(29,18,48,.88);border-radius:8px;z-index:40;pointer-events:none;font-variant-numeric:tabular-nums}
-@media(max-width:620px){#meter{bottom:auto;top:calc(150px + var(--st))}}
 #p-help{margin:0;padding:10px 22px 12px;font-size:14px;border-top:2px solid #e8d6b4}#p-help .c{display:none}@media(pointer:coarse){#p-help .c{display:inline}#p-help .k{display:none}}
 .round{background:var(--paper);padding:6px 14px 6px 10px;font-size:15px}
 #b-sound[aria-pressed=true] .off{display:none}

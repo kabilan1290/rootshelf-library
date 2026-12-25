@@ -259,7 +259,6 @@ view.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'walk' ||
 const MOVE = { w: 'u', arrowup: 'u', s: 'd', arrowdown: 'd', a: 'l', arrowleft: 'l', d: 'r', arrowright: 'r' };
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), inField = /INPUT|TEXTAREA/.test(e.target.tagName), onBtn = e.target.closest?.('button,a');
-  if (k === 'f' && !inField) { if (!e.repeat) showMeter(); return; }
   if (reader.open) { if (reader.key(e)) e.preventDefault(); return; } if (mode === 'panel') { if (k === 'escape') closePanel(); return; } if (inField || mode === 'title') return; if (mode === 'opening') { if (k === 'escape' || k === 'q' || k === 'backspace' || MOVE[k]) { e.preventDefault(); cancelOpen(); } return; }
   if (mode === 'sit') { if (MOVE[k]) { e.preventDefault(); keys.add(MOVE[k]); return stand(); } if (k === ' ' && !onBtn) { e.preventDefault(); if (!e.repeat) stand(); return; } if (k === 'escape' || k === 'q') { if ($('seat-menu').hidden) stand(); else $('seat-menu').hidden = true; return; } if (k === 'e' || (k === 'enter' && !onBtn)) { e.preventDefault(); if (!e.repeat) readMenu(); return; } if (onBtn && (k === ' ' || k === 'enter')) return; }
   if (k === ' ' && mode === 'walk' && !onBtn) { e.preventDefault(); if (!e.repeat) jump(); return; } // Space jumps while he walks about. In a talk, at a shelf and on a button it is still the button key
@@ -545,14 +544,11 @@ function gears(raw) {
 }
 const facing = new THREE.Quaternion(); let still = 0;
 function shiftGear(dt) { const turned = facing.angleTo(cam.quaternion) / dt; facing.copy(cam.quaternion); still = turned < 0.12 && hyp(shift.v.x, shift.v.z) < (G.want > 0 ? 0.05 : 5) ? still + dt : 0; if (!G.want || still < (G.want > 0 ? 1 : 0.15)) return; quality.gear = clamp(quality.gear + G.want, 0, GEAR.length - 1); quality.changes++; G.want = 0; still = 0; size(); }
-/* the hidden readout: F, or five taps on the name */
-const stats = { fps: 0, ms: 0, work: 0, calls: 0, tris: 0, minute: save.get('minute') || 0 }, M = { on: !!save.get('meter'), sec: [], n: 0, t: 0, busy: 0, at: 0 };
-function showMeter() { M.on = !M.on; $('meter').hidden = !M.on; save.set('meter', M.on); }
+/* how fast it draws, for the tests. Nothing of it is shown */
+const stats = { fps: 0, ms: 0, work: 0, calls: 0, tris: 0, minute: 0 }, M = { sec: [], n: 0, t: 0, busy: 0 };
 function meter(raw, busy) {
-  M.n++; M.t += raw; M.busy += busy; if (M.t < 0.5) return; stats.fps = M.n / M.t; stats.ms = M.t / M.n * 1000; stats.work = M.busy / M.n; M.sec.push([M.n, M.t]); if (M.sec.length > 120) M.sec.shift(); M.n = M.t = M.busy = 0; const a = M.sec.reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]); stats.minute = a[0] / a[1]; if (++M.at % 20 === 0) save.set('minute', Math.round(stats.minute * 10) / 10);
-  if (M.on) $('meter').textContent = `${Math.round(stats.fps)} frames a second, last minute ${Math.round(stats.minute)}\n${stats.ms.toFixed(1)} ms a frame, ${stats.work.toFixed(1)} ms of work\n${stats.calls} draw calls, ${Math.round(stats.tris / 1000)}k triangles\nquality ${quality.gear + 1} of ${GEAR.length}, ${view.width} x ${view.height}`;
+  M.n++; M.t += raw; M.busy += busy; if (M.t < 0.5) return; stats.fps = M.n / M.t; stats.ms = M.t / M.n * 1000; stats.work = M.busy / M.n; M.sec.push([M.n, M.t]); if (M.sec.length > 120) M.sec.shift(); M.n = M.t = M.busy = 0; const a = M.sec.reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]); stats.minute = a[0] / a[1];
 }
-{ let n = 0, at = 0; const tap = () => { const q = performance.now(); n = q - at < 600 ? n + 1 : 1; at = q; if (n === 5) { n = 0; showMeter(); } }; $('logo').addEventListener('click', tap); document.querySelector('#title h1').addEventListener('click', tap); $('meter').hidden = !M.on; }
 /* Warming up. A thing that is first seen in the middle of a walk costs a long frame: its shader, its picture and its shape all go to the graphics card then.
    So the shaders are made before the door opens, and pictures and shapes follow one by one while the title shows */
 const breath = () => new Promise(r => setTimeout(r)), W = { tex: [], mesh: [], on: [], books: [...BOOKS], n: 0 };
