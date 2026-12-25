@@ -26,12 +26,12 @@ The librarian runs on five Sarvam models:
 | Part | Model | What it does |
 |---|---|---|
 | Hearing | `saaras:v4` | Turns your voice into text and notices the language: English and 22 Indian languages |
-| Thinking | `sarvam-105b-conversations` | Picks a book that fits and writes the answer |
+| Thinking | `sarvam-105b-conversations` | Picks a book that fits and writes the answer. Runs on Sarvam's Token Factory |
 | Live voice | `bulbul:v4-flash` | Says his answers aloud in English and 10 Indian languages |
 | Recorded voice | `bulbul:v4-pro` | Acts the lines he says often, like his welcome. Each is made once and kept |
 | Translation | `sarvam-translate:v1` | Writes his answer in the languages he can't say aloud yet |
 
-The code for this is in `room/sarvam.mjs`.
+The thinking goes through Token Factory's chat API, `/v2/chat/completions`. The code for all five is in `room/sarvam.mjs`.
 
 ## Languages
 
